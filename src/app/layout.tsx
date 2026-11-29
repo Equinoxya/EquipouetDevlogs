@@ -41,6 +41,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </a>
             ))}
             <a href="/rss.xml" className="font-semibold text-muted hover:text-foreground">RSS</a>
+            <span className="flex gap-x-6 sm:ml-auto">
+              <Link href="/privacy" className="text-muted hover:text-foreground">Privacy</Link>
+              <Link href="/legal" className="text-muted hover:text-foreground">Legal notice</Link>
+            </span>
           </div>
         </footer>
       </body>

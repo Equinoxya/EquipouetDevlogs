@@ -3,6 +3,8 @@ export const site = {
   name: "Equipouet",
   tagline: "Modding Baldur's Gate 3, one romance at a time.",
   bio: "Developer and big Baldur's Gate 3 fan. I'm building a romance mod for Enver Gortash, and this devlog is where I share how it's going: the writing, the scripting, the bugs and the small wins.",
+  // Shown on the privacy policy and legal notice pages.
+  contact: "equipouet.dev@gmail.com",
   // Images (URL or file in /public). Leave undefined to use the default banner and initial.
   avatar: "/avatar.jpg" as string | undefined,
   banner: undefined as string | undefined,
