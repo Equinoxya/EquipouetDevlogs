@@ -29,6 +29,11 @@ export default function PrivacyPage() {
             no profiling.
           </p>
           <p>
+            <strong>If you leave a comment</strong>, the site stores the name you choose, your message,
+            the post it belongs to and the date. No email address and no IP address are stored. Your name
+            and message become public once the comment is approved.
+          </p>
+          <p>
             <strong>If you just read the site</strong>, nothing is stored about you. There are no
             analytics, no ads and no tracking cookies.
           </p>
@@ -38,15 +43,20 @@ export default function PrivacyPage() {
             Your email is used only to send you new devlog posts. The legal basis is your consent: you
             subscribe yourself, then confirm through a link sent to your inbox (double opt-in).
           </p>
+          <p>
+            Comments are published so readers can discuss the posts. The legal basis is your consent:
+            you choose to post one, and what to write in it.
+          </p>
 
           <h2>How long it is kept</h2>
           <ul>
             <li>Confirmed subscriptions: until you unsubscribe.</li>
             <li>Subscriptions never confirmed: deleted automatically after 7 days.</li>
+            <li>Comments: as long as the post is online, or until you ask for them to be removed.</li>
           </ul>
 
           <h2>Who processes it</h2>
-          <p>Your email is never sold or shared. It is handled by these services, only to run the site:</p>
+          <p>Your data is never sold or shared. It is handled by these services, only to run the site:</p>
           <ul>
             <li><strong>Supabase</strong>: database (servers in London, UK).</li>
             <li><strong>Resend</strong>: sending the emails (United States).</li>
@@ -70,7 +80,7 @@ export default function PrivacyPage() {
           <h2>Your rights</h2>
           <p>
             You can unsubscribe at any time with the link at the bottom of every email, which deletes your
-            address right away. You can also ask to access, correct or delete your data by writing to{" "}
+            address right away. To have a comment removed, or to access, correct or delete your data, write to{" "}
             {mail}.
           </p>
           <p>

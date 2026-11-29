@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { POSTS_TAG, slugify } from "@/lib/posts";
+import { COMMENTS_TAG } from "@/lib/comments";
 import { sendPostToSubscribers } from "@/lib/email";
 import { shareOnBluesky } from "@/lib/bluesky";
 import type { Post } from "@/lib/types";
@@ -81,6 +82,23 @@ export async function deletePost(formData: FormData) {
   await supabase.from("posts").delete().eq("id", String(formData.get("id")));
   updateTag(POSTS_TAG);
   redirect("/admin");
+}
+
+const idField = (formData: FormData) => {
+  const v = formData.get("id");
+  return typeof v === "string" ? v : "";
+};
+
+export async function approveComment(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  await supabase.from("comments").update({ approved: true }).eq("id", idField(formData));
+  updateTag(COMMENTS_TAG);
+}
+
+export async function deleteComment(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  await supabase.from("comments").delete().eq("id", idField(formData));
+  updateTag(COMMENTS_TAG);
 }
 
 export async function logout() {

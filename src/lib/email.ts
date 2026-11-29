@@ -39,6 +39,35 @@ export async function sendConfirmationEmail(email: string, token: string) {
   if (error) throw new Error(error.message);
 }
 
+type PendingComment = { author_name: string; body: string; posts: { title: string } | null };
+
+// Daily digest to the site owner: comments waiting for approval.
+export async function sendCommentsDigest(to: string, comments: PendingComment[]) {
+  const n = comments.length;
+  const items = comments
+    .slice(0, 20)
+    .map((c) => {
+      const preview = c.body.length > 200 ? `${c.body.slice(0, 200)}…` : c.body;
+      return `<li style="margin-bottom:12px"><strong>${escape(c.author_name)}</strong>${
+        c.posts ? ` on <em>${escape(c.posts.title)}</em>` : ""
+      }<br><span style="color:#52525b">${escape(preview)}</span></li>`;
+    })
+    .join("");
+  const more = n > 20 ? `<p style="color:#71717a">…and ${n - 20} more.</p>` : "";
+
+  const { error } = await resend().emails.send({
+    from: from(),
+    to,
+    subject: `${n} comment${n > 1 ? "s" : ""} waiting for approval`,
+    html: layout(
+      `<h1 style="font-size:20px">${n} new comment${n > 1 ? "s" : ""} to review</h1>
+       <ul style="padding-left:18px">${items}</ul>${more}
+       <p><a href="${siteUrl()}/admin/comments" style="display:inline-block;background:#18181b;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">Review comments</a></p>`,
+    ),
+  });
+  if (error) throw new Error(error.message);
+}
+
 // Sends the post to all confirmed subscribers, in batches of 100 (Resend batch limit).
 export async function sendPostToSubscribers(post: Post) {
   const admin = createAdminClient();

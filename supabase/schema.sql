@@ -81,3 +81,35 @@ select cron.schedule(
 -- update auth.users
 --   set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}'
 --   where email = 'ton@email.fr';
+
+-- Commentaires (modérés : visibles seulement une fois approuvés)
+create table if not exists public.comments (
+  id uuid primary key default gen_random_uuid(),
+  post_id uuid not null references public.posts(id) on delete cascade,
+  author_name text not null check (char_length(author_name) between 1 and 40),
+  body text not null check (char_length(body) between 1 and 2000),
+  approved boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists comments_post_idx on public.comments (post_id, approved, created_at);
+alter table public.comments enable row level security;
+
+drop policy if exists "commentaires publics" on public.comments;
+create policy "commentaires publics" on public.comments for select
+  to anon, authenticated
+  using (approved = true and exists (select 1 from public.posts p where p.id = post_id and p.published = true));
+drop policy if exists "admin lit commentaires" on public.comments;
+create policy "admin lit commentaires" on public.comments for select
+  to authenticated using ((select public.is_admin()));
+drop policy if exists "admin modifie commentaires" on public.comments;
+create policy "admin modifie commentaires" on public.comments for update
+  to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+drop policy if exists "admin supprime commentaires" on public.comments;
+create policy "admin supprime commentaires" on public.comments for delete
+  to authenticated using ((select public.is_admin()));
+
+-- Les nouveaux commentaires passent par le serveur (clé secrète), jamais directement par le navigateur.
+revoke all on public.comments from anon, authenticated;
+grant select on public.comments to anon;
+grant select, update, delete on public.comments to authenticated;
+grant all on public.comments to service_role;

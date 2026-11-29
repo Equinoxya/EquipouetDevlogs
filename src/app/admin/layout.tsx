@@ -9,6 +9,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       <div className="card flex items-center gap-5 px-4 py-2 font-bold">
         <Link href="/admin" className="font-black">Admin</Link>
         <Link href="/admin/new" className="text-muted hover:text-foreground">New post</Link>
+        <Link href="/admin/comments" className="text-muted hover:text-foreground">Comments</Link>
         <form action={logout} className="ml-auto">
           <button className="btn !px-4 !py-1.5 text-sm">Sign out</button>
         </form>

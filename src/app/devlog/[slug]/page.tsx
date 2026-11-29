@@ -8,6 +8,7 @@ import { site } from "@/content/site";
 import { Avatar } from "@/components/Avatar";
 import { SupportCard } from "@/components/Sidebar";
 import { SubscribeForm } from "@/components/SubscribeForm";
+import { Comments } from "@/components/Comments";
 
 export async function generateMetadata({ params }: PageProps<"/devlog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -43,6 +44,7 @@ async function PostContent({ params }: { params: Promise<{ slug: string }> }) {
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 lg:grid-cols-[1fr_320px]">
+      <div className="min-w-0 space-y-6">
       <article className="card overflow-hidden">
         {post.cover_url && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -61,6 +63,8 @@ async function PostContent({ params }: { params: Promise<{ slug: string }> }) {
           <div className="prose mt-8 max-w-[40rem]" dangerouslySetInnerHTML={{ __html: html }} />
         </div>
       </article>
+      <Comments postId={post.id} />
+      </div>
       <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
         <SupportCard />
         <SubscribeForm />
