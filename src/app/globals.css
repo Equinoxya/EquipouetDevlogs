@@ -2,31 +2,35 @@
 
 /*
   Direction : page de créatrice, façon Ko-fi / Patreon.
-  Fond gris clair, cartes blanches arrondies, bannière + avatar,
-  jaune "pouet" pour tout ce qui sert à soutenir / s'abonner.
+  Palette "Cuivre et vert" : cuivre (cheveux) pour tout ce qui sert
+  à soutenir / s'abonner, vert profond (eyeliner) pour la bannière
+  et les liens, fond sable clair, cartes blanches.
 */
 :root {
-  --background: #f1f2f4;
+  --background: #f6f1ec;
   --card: #ffffff;
-  --foreground: #1d1e24;
-  --muted: #686c78;
-  --border: #e3e5ea;
-  --accent: #ffc83d;
-  --accent-hover: #ffb703;
-  --on-accent: #1d1e24;
-  --banner: #262840;
-  --link: #8a5a00;
+  --foreground: #1f2b29;
+  --muted: #6b6560;
+  --border: #eadfd5;
+  --accent: #b5582a;
+  --accent-hover: #9c4a22;
+  --on-accent: #ffffff;
+  --banner: #1f4d4a;
+  --link: #1f4d4a;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #16171b;
-    --card: #202228;
-    --foreground: #f1f1f3;
-    --muted: #a0a3ad;
-    --border: #2e3038;
-    --banner: #2f3150;
-    --link: #ffd36b;
+    --background: #121a19;
+    --card: #1a2524;
+    --foreground: #f1ebe4;
+    --muted: #a9b3b0;
+    --border: #2a3836;
+    --accent: #d9773f;
+    --accent-hover: #e58a55;
+    --on-accent: #1a1310;
+    --banner: #1f4d4a;
+    --link: #e9a47a;
   }
 }
 

@@ -4,7 +4,7 @@ export function Avatar({ size, className = "" }: { size: number; className?: str
   const style = { width: size, height: size };
   if (site.avatar) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={site.avatar} alt="" style={style} className={`rounded-full object-cover ${className}`} />;
+    return <img src={site.avatar} alt="" style={style} className={`inline-block shrink-0 rounded-full object-cover ${className}`} />;
   }
   return (
     <span
