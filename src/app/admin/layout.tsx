@@ -8,12 +8,12 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
     <div className="space-y-8">
       <div className="flex items-center gap-4 rounded-lg border border-border px-4 py-2 text-sm">
         <Link href="/admin" className="font-semibold">Admin</Link>
-        <Link href="/admin/new" className="text-muted hover:text-foreground">Nouveau post</Link>
+        <Link href="/admin/new" className="text-muted hover:text-foreground">New post</Link>
         <form action={logout} className="ml-auto">
-          <button className="text-muted hover:text-foreground">Déconnexion</button>
+          <button className="text-muted hover:text-foreground">Sign out</button>
         </form>
       </div>
-      <Suspense fallback={<p className="text-muted">Chargement…</p>}>
+      <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Guard>{children}</Guard>
       </Suspense>
     </div>

@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/devlog/[slug]">):
 
 export default function PostPage({ params }: PageProps<"/devlog/[slug]">) {
   return (
-    <Suspense fallback={<p className="text-muted">Chargement…</p>}>
+    <Suspense fallback={<p className="text-muted">Loading…</p>}>
       <PostContent params={params} />
     </Suspense>
   );
@@ -36,7 +36,7 @@ async function PostContent({ params }: { params: Promise<{ slug: string }> }) {
   const post = await getPublishedPost(slug);
   if (!post) notFound();
 
-  // Contenu écrit uniquement par l'admin : on fait confiance au HTML généré.
+  // Content is written only by the admin, so the generated HTML is trusted.
   const html = await marked.parse(post.content);
 
   return (

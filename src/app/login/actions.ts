@@ -9,6 +9,6 @@ export async function login(_prev: string | null, formData: FormData): Promise<s
     email: String(formData.get("email") ?? ""),
     password: String(formData.get("password") ?? ""),
   });
-  if (error) return "Identifiants incorrects.";
+  if (error) return "Invalid email or password.";
   redirect("/admin");
 }

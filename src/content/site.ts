@@ -1,8 +1,8 @@
-// Modifie ce fichier pour te présenter et lister tes projets.
+// Edit this file to introduce yourself and list your projects.
 export const site = {
   name: "Equipouet",
-  tagline: "Je fabrique des jeux et je raconte comment, ici.",
-  bio: "Écris ici quelques lignes sur toi : qui tu es, ce que tu fais, pourquoi ce devlog.",
+  tagline: "I make games and talk about how, right here.",
+  bio: "Write a few lines about yourself here: who you are, what you make, why this devlog.",
   links: [
     { label: "Bluesky", href: "https://bsky.app/" },
     { label: "TikTok", href: "https://www.tiktok.com/" },
@@ -10,15 +10,15 @@ export const site = {
   ],
   projects: [
     {
-      title: "Projet principal",
-      status: "En développement",
-      description: "Une phrase qui donne envie. Remplace-moi.",
+      title: "Main project",
+      status: "In development",
+      description: "One catchy sentence. Replace me.",
       href: "/devlog" as string | undefined,
     },
     {
-      title: "Autre projet",
+      title: "Other project",
       status: "Prototype",
-      description: "Une phrase qui donne envie. Remplace-moi.",
+      description: "One catchy sentence. Replace me.",
       href: undefined as string | undefined,
     },
   ],

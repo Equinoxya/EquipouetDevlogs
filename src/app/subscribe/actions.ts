@@ -7,9 +7,9 @@ export type SubscribeState = { ok?: boolean; message?: string };
 
 export async function subscribe(_prev: SubscribeState, formData: FormData): Promise<SubscribeState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (formData.get("site")) return { ok: true, message: "Merci !" }; // pot de miel anti-bot
+  if (formData.get("site")) return { ok: true, message: "Thanks!" }; // honeypot
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
-    return { message: "Adresse mail invalide." };
+    return { message: "Please enter a valid email address." };
   }
 
   const admin = createAdminClient();
@@ -19,14 +19,14 @@ export async function subscribe(_prev: SubscribeState, formData: FormData): Prom
     .eq("email", email)
     .maybeSingle();
 
-  // Même réponse dans tous les cas : on ne révèle pas qui est abonné.
-  const done = { ok: true, message: "Vérifie ta boîte mail pour confirmer ton abonnement." };
+  // Same response either way: don't reveal who is subscribed.
+  const done = { ok: true, message: "Check your inbox to confirm your subscription." };
   if (existing?.confirme) return done;
 
   let token = existing?.token as string | undefined;
   if (!token) {
     const { data, error } = await admin.from("abonnes").insert({ email }).select("token").single();
-    if (error) return { message: "Oups, réessaie plus tard." };
+    if (error) return { message: "Something went wrong, please try again later." };
     token = data.token;
   }
 
@@ -34,7 +34,7 @@ export async function subscribe(_prev: SubscribeState, formData: FormData): Prom
     await sendConfirmationEmail(email, token!);
   } catch (e) {
     console.error("sendConfirmationEmail", e);
-    return { message: "Impossible d'envoyer le mail de confirmation pour l'instant." };
+    return { message: "We couldn't send the confirmation email right now." };
   }
   return done;
 }

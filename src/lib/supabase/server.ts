@@ -1,8 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
-// Client lié aux cookies de la requête (utilisateur connecté). Server Components / Server Actions.
+// Client bound to the request cookies (signed-in user). Server Components / Server Actions.
 export async function createClient() {
+  // Opt out of prerendering before Supabase reads the clock (Date.now) for token expiry.
+  await connection();
   const cookieStore = await cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -18,7 +21,7 @@ export async function createClient() {
               cookieStore.set(name, value, options),
             );
           } catch {
-            // Appelé depuis un Server Component : le proxy rafraîchit la session.
+            // Called from a Server Component: the proxy refreshes the session.
           }
         },
       },

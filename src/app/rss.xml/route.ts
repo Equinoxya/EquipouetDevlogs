@@ -24,7 +24,7 @@ export async function GET() {
 <title>${esc(site.name)} — Devlog</title>
 <link>${base}/devlog</link>
 <description>${esc(site.tagline)}</description>
-<language>fr</language>
+<language>en</language>
 ${items}
 </channel></rss>`;
 

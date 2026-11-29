@@ -14,7 +14,7 @@ export default async function DevlogPage() {
         {posts.length ? (
           posts.map((p) => <PostCard key={p.id} post={p} />)
         ) : (
-          <p className="text-muted">Aucun post pour l&apos;instant.</p>
+          <p className="text-muted">No posts yet.</p>
         )}
       </div>
       <SubscribeForm />

@@ -21,7 +21,7 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
   const shareBluesky = formData.get("share_bluesky") === "on";
   const accroche = String(formData.get("accroche") ?? "");
 
-  if (!title || !slug) return { messages: ["Le titre est obligatoire."] };
+  if (!title || !slug) return { messages: ["A title is required."] };
 
   const fields: Partial<Post> = {
     title,
@@ -39,24 +39,24 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
     const { data: existing } = await supabase.from("posts").select("published_at").eq("id", id).single();
     if (intent === "publish" && !existing?.published_at) fields.published_at = new Date().toISOString();
     const { data, error } = await supabase.from("posts").update(fields).eq("id", id).select().single();
-    if (error) return { messages: [`Erreur : ${error.message}`] };
+    if (error) return { messages: [`Error: ${error.message}`] };
     post = data as Post;
   } else {
     if (intent === "publish") fields.published_at = new Date().toISOString();
     const { data, error } = await supabase.from("posts").insert(fields).select().single();
-    if (error) return { messages: [`Erreur : ${error.message}`] };
+    if (error) return { messages: [`Error: ${error.message}`] };
     post = data as Post;
   }
 
-  const messages = [post.published ? "Post publié." : "Brouillon enregistré."];
+  const messages = [post.published ? "Post published." : "Draft saved."];
 
   if (post.published && sendEmail && !post.emailed_at) {
     try {
       const n = await sendPostToSubscribers(post);
       await supabase.from("posts").update({ emailed_at: new Date().toISOString() }).eq("id", post.id);
-      messages.push(`Mail envoyé à ${n} abonné(s).`);
+      messages.push(`Emailed ${n} subscriber(s).`);
     } catch (e) {
-      messages.push(`Échec de l'envoi des mails : ${(e as Error).message}`);
+      messages.push(`Email sending failed: ${(e as Error).message}`);
     }
   }
 
@@ -64,9 +64,9 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
     try {
       await shareOnBluesky(post, accroche);
       await supabase.from("posts").update({ bluesky_posted_at: new Date().toISOString() }).eq("id", post.id);
-      messages.push("Partagé sur Bluesky.");
+      messages.push("Shared on Bluesky.");
     } catch (e) {
-      messages.push(`Échec du partage Bluesky : ${(e as Error).message}`);
+      messages.push(`Bluesky sharing failed: ${(e as Error).message}`);
     }
   }
 

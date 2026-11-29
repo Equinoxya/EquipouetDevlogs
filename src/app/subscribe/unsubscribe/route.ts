@@ -9,15 +9,15 @@ async function unsubscribe(token: string) {
   return !!data?.length;
 }
 
-// Lien cliqué dans le mail
+// Link clicked in the email
 export async function GET(request: NextRequest) {
   const ok = await unsubscribe(request.nextUrl.searchParams.get("token") ?? "");
   return NextResponse.redirect(
-    new URL(`/abonnement?statut=${ok ? "desabonne" : "invalide"}`, request.url),
+    new URL(`/subscribe?status=${ok ? "unsubscribed" : "invalid"}`, request.url),
   );
 }
 
-// Désabonnement en un clic (en-tête List-Unsubscribe-Post, Gmail/Apple Mail)
+// One-click unsubscribe (List-Unsubscribe-Post header, Gmail/Apple Mail)
 export async function POST(request: NextRequest) {
   await unsubscribe(request.nextUrl.searchParams.get("token") ?? "");
   return new NextResponse(null, { status: 200 });

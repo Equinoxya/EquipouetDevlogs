@@ -3,17 +3,17 @@ import { AtpAgent, RichText } from "@atproto/api";
 import { siteUrl } from "@/lib/posts";
 import type { Post } from "@/lib/types";
 
-// Publie le lien du post sur Bluesky, avec une carte de lien.
+// Posts the link on Bluesky with a link card.
 export async function shareOnBluesky(post: Post, accroche?: string) {
   const identifier = process.env.BLUESKY_IDENTIFIER;
   const password = process.env.BLUESKY_APP_PASSWORD;
-  if (!identifier || !password) throw new Error("Identifiants Bluesky manquants");
+  if (!identifier || !password) throw new Error("Missing Bluesky credentials");
 
   const agent = new AtpAgent({ service: "https://bsky.social" });
   await agent.login({ identifier, password });
 
   const url = `${siteUrl()}/devlog/${post.slug}`;
-  const intro = (accroche?.trim() || `Nouveau post sur le devlog : ${post.title}`).slice(0, 250);
+  const intro = (accroche?.trim() || `New devlog post: ${post.title}`).slice(0, 250);
   const rt = new RichText({ text: `${intro}\n\n${url}` });
   await rt.detectFacets(agent);
 
@@ -28,7 +28,7 @@ export async function shareOnBluesky(post: Post, accroche?: string) {
         thumb = upload.data.blob;
       }
     } catch {
-      // pas de vignette, tant pis
+      // no thumbnail, fine
     }
   }
 

@@ -7,7 +7,7 @@ import type { Post } from "@/lib/types";
 
 function resend() {
   const key = process.env.RESEND_API_KEY;
-  if (!key) throw new Error("RESEND_API_KEY manquant");
+  if (!key) throw new Error("RESEND_API_KEY is missing");
   return new Resend(key);
 }
 
@@ -19,27 +19,27 @@ const escape = (s: string) =>
 function layout(body: string, unsubscribeUrl?: string) {
   return `<!doctype html><html><body style="font-family:system-ui,sans-serif;max-width:600px;margin:auto;padding:24px;color:#18181b;line-height:1.6">
 ${body}
-${unsubscribeUrl ? `<hr style="margin-top:32px;border:none;border-top:1px solid #e4e4e7"><p style="font-size:12px;color:#71717a"><a href="${unsubscribeUrl}" style="color:#71717a">Se désabonner</a></p>` : ""}
+${unsubscribeUrl ? `<hr style="margin-top:32px;border:none;border-top:1px solid #e4e4e7"><p style="font-size:12px;color:#71717a"><a href="${unsubscribeUrl}" style="color:#71717a">Unsubscribe</a></p>` : ""}
 </body></html>`;
 }
 
 export async function sendConfirmationEmail(email: string, token: string) {
-  const url = `${siteUrl()}/abonnement/confirmer?token=${token}`;
+  const url = `${siteUrl()}/subscribe/confirm?token=${token}`;
   const { error } = await resend().emails.send({
     from: from(),
     to: email,
-    subject: "Confirme ton abonnement au devlog",
+    subject: "Confirm your subscription to the devlog",
     html: layout(
-      `<h1 style="font-size:20px">Presque fini !</h1>
-       <p>Clique ci-dessous pour recevoir les nouveaux posts du devlog par mail.</p>
-       <p><a href="${url}" style="display:inline-block;background:#18181b;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">Confirmer</a></p>
-       <p style="font-size:13px;color:#71717a">Si tu n'as rien demandé, ignore ce mail.</p>`,
+      `<h1 style="font-size:20px">Almost done!</h1>
+       <p>Click below to get new devlog posts by email.</p>
+       <p><a href="${url}" style="display:inline-block;background:#18181b;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">Confirm</a></p>
+       <p style="font-size:13px;color:#71717a">If you didn't ask for this, just ignore this email.</p>`,
     ),
   });
   if (error) throw new Error(error.message);
 }
 
-// Envoie le post à tous les abonnés confirmés, par lots de 100 (limite Resend batch).
+// Sends the post to all confirmed subscribers, in batches of 100 (Resend batch limit).
 export async function sendPostToSubscribers(post: Post) {
   const admin = createAdminClient();
   const { data: abonnes, error } = await admin
@@ -57,7 +57,7 @@ export async function sendPostToSubscribers(post: Post) {
     const chunk = abonnes.slice(i, i + 100);
     const { error: batchError } = await client.batch.send(
       chunk.map((a) => {
-        const unsub = `${siteUrl()}/abonnement/desabonner?token=${a.token}`;
+        const unsub = `${siteUrl()}/subscribe/unsubscribe?token=${a.token}`;
         return {
           from: from(),
           to: a.email,
@@ -70,7 +70,7 @@ export async function sendPostToSubscribers(post: Post) {
             `<h1 style="font-size:24px">${escape(post.title)}</h1>
              ${post.cover_url ? `<img src="${post.cover_url}" alt="" style="max-width:100%;border-radius:8px">` : ""}
              ${html}
-             <p><a href="${postUrl}">Lire sur le site →</a></p>`,
+             <p><a href="${postUrl}">Read on the site →</a></p>`,
             unsub,
           ),
         };

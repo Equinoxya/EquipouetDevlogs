@@ -17,7 +17,7 @@ export default async function Home() {
       </section>
 
       <section>
-        <h2 className="text-2xl font-bold">Projets</h2>
+        <h2 className="text-2xl font-bold">Projects</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {site.projects.map((p) => {
             const inner = (
@@ -40,14 +40,14 @@ export default async function Home() {
 
       <section>
         <div className="flex items-baseline justify-between">
-          <h2 className="text-2xl font-bold">Derniers posts</h2>
-          <Link href="/devlog" className="text-sm text-muted hover:text-foreground">Tout voir →</Link>
+          <h2 className="text-2xl font-bold">Latest posts</h2>
+          <Link href="/devlog" className="text-sm text-muted hover:text-foreground">See all →</Link>
         </div>
         <div className="mt-6 space-y-8">
           {posts.length ? (
             posts.map((p) => <PostCard key={p.id} post={p} />)
           ) : (
-            <p className="text-muted">Le premier post arrive bientôt.</p>
+            <p className="text-muted">The first post is coming soon.</p>
           )}
         </div>
       </section>

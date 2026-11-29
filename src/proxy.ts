@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
-    return new NextResponse("Supabase n'est pas configuré (voir .env.example).", { status: 503 });
+    return new NextResponse("Supabase is not configured (see .env.example).", { status: 503 });
   }
 
   const supabase = createServerClient(
@@ -27,7 +27,7 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  // Rafraîchit le jeton si besoin. Ne rien mettre entre createServerClient et cet appel.
+  // Refreshes the token if needed. Don't put anything between createServerClient and this call.
   const { data } = await supabase.auth.getClaims();
 
   if (request.nextUrl.pathname.startsWith("/admin") && !data?.claims) {

@@ -41,7 +41,7 @@ export async function getPublishedPost(slug: string): Promise<Post | null> {
 
 export function formatDate(iso: string | null) {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString("fr-FR", {
+  return new Date(iso).toLocaleDateString("en-US", {
     day: "numeric",
     month: "long",
     year: "numeric",
