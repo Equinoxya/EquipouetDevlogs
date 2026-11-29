@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/devlog/[slug]">):
 
 export default function PostPage({ params }: PageProps<"/devlog/[slug]">) {
   return (
-    <Suspense fallback={<p className="text-muted">Loading…</p>}>
+    <Suspense fallback={<p>Loading…</p>}>
       <PostContent params={params} />
     </Suspense>
   );
@@ -40,18 +40,20 @@ async function PostContent({ params }: { params: Promise<{ slug: string }> }) {
   const html = await marked.parse(post.content);
 
   return (
-    <article className="space-y-10">
+    <article className="space-y-8">
       <header>
-        <Link href="/devlog" className="text-sm text-muted hover:text-foreground">← Devlog</Link>
-        <h1 className="mt-4 text-4xl font-bold tracking-tight">{post.title}</h1>
-        <time className="mt-2 block text-muted">{formatDate(post.published_at)}</time>
+        <h1 className="text-[2.2rem] font-bold leading-tight">{post.title}</h1>
+        <p className="mt-2 italic text-muted">Posted on <time>{formatDate(post.published_at)}</time></p>
+        <hr className="mt-4" />
       </header>
       {post.cover_url && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={post.cover_url} alt="" className="w-full rounded-xl" />
+        <img src={post.cover_url} alt="" className="w-full border border-border" />
       )}
       <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
-      <footer className="space-y-6 border-t border-border pt-8">
+      <footer className="space-y-8">
+        <hr />
+        <p><Link href="/devlog">Back to the devlog</Link></p>
         <KofiButton />
         <SubscribeForm />
       </footer>

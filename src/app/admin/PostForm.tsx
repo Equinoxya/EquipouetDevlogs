@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { savePost, deletePost, type SaveState } from "./actions";
 import type { Post } from "@/lib/types";
 
-const input = "w-full rounded-lg border border-border bg-transparent px-3 py-2";
+const input = "field";
 
 export function PostForm({ post, initialMessage }: { post?: Post; initialMessage?: string }) {
   const [state, action, pending] = useActionState<SaveState, FormData>(savePost, {
@@ -22,27 +22,27 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
         {post && <input type="hidden" name="id" value={post.id} />}
 
         <label className="block space-y-1">
-          <span className="text-sm font-medium">Title</span>
+          <span className="font-bold">Title</span>
           <input name="title" required defaultValue={post?.title} className={input} />
         </label>
         <label className="block space-y-1">
-          <span className="text-sm font-medium">Slug (URL) <span className="text-muted">— leave empty to generate from the title</span></span>
+          <span className="font-bold">Slug (URL) <span className="text-muted">— leave empty to generate from the title</span></span>
           <input name="slug" defaultValue={post?.slug} className={input} />
         </label>
         <label className="block space-y-1">
-          <span className="text-sm font-medium">Excerpt (summary shown in the list)</span>
+          <span className="font-bold">Excerpt (summary shown in the list)</span>
           <textarea name="excerpt" rows={2} defaultValue={post?.excerpt} className={input} />
         </label>
         <label className="block space-y-1">
-          <span className="text-sm font-medium">Cover image (URL)</span>
+          <span className="font-bold">Cover image (URL)</span>
           <input name="cover_url" type="url" defaultValue={post?.cover_url ?? ""} className={input} />
         </label>
         <label className="block space-y-1">
-          <span className="text-sm font-medium">Content (Markdown)</span>
+          <span className="font-bold">Content (Markdown)</span>
           <textarea name="content" rows={20} defaultValue={post?.content} className={`${input} font-mono text-sm`} />
         </label>
 
-        <fieldset className="space-y-3 rounded-xl border border-border p-4">
+        <fieldset className="box space-y-3">
           <legend className="px-1 text-sm font-medium">On publish</legend>
           <label className="flex items-center gap-2">
             <input type="checkbox" name="send_email" disabled={!!post?.emailed_at} />
@@ -59,22 +59,22 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
 
         <div className="flex flex-wrap gap-3">
           <button name="intent" value="draft" disabled={pending}
-            className="rounded-lg border border-border px-4 py-2 disabled:opacity-50">
+            className="btn">
             {published ? "Save" : "Save draft"}
           </button>
           {!published ? (
             <button name="intent" value="publish" disabled={pending}
-              className="rounded-lg bg-accent px-4 py-2 font-medium text-white disabled:opacity-50">
+              className="btn font-bold">
               Publish
             </button>
           ) : (
             <>
               <button name="intent" value="publish" disabled={pending}
-                className="rounded-lg bg-accent px-4 py-2 font-medium text-white disabled:opacity-50">
+                className="btn font-bold">
                 Save + email/share
               </button>
               <button name="intent" value="unpublish" disabled={pending}
-                className="rounded-lg border border-border px-4 py-2 disabled:opacity-50">
+                className="btn">
                 Unpublish
               </button>
             </>
@@ -86,7 +86,7 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
 
         {pending && <p className="text-sm text-muted">Working…</p>}
         {state.messages.length > 0 && (
-          <ul className="rounded-lg bg-border/50 px-4 py-3 text-sm">
+          <ul className="border-2 border-border px-4 py-3 text-sm">
             {state.messages.map((m) => <li key={m}>{m}</li>)}
           </ul>
         )}
@@ -95,7 +95,7 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
       {post && (
         <form action={deletePost} onSubmit={(e) => { if (!confirm("Delete this post permanently?")) e.preventDefault(); }}>
           <input type="hidden" name="id" value={post.id} />
-          <button className="text-sm text-red-600 underline">Delete post</button>
+          <button className="btn text-sm text-red-700">Delete post</button>
         </form>
       )}
     </div>

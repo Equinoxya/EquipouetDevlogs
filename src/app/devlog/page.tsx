@@ -8,15 +8,18 @@ export const metadata: Metadata = { title: "Devlog" };
 export default async function DevlogPage() {
   const posts = await getPublishedPosts();
   return (
-    <div className="space-y-12">
-      <h1 className="text-4xl font-bold tracking-tight">Devlog</h1>
-      <div className="space-y-10">
-        {posts.length ? (
-          posts.map((p) => <PostCard key={p.id} post={p} />)
-        ) : (
-          <p className="text-muted">No posts yet.</p>
-        )}
+    <div className="space-y-10">
+      <div>
+        <h1 className="text-[2.6rem] font-bold leading-none">Devlog</h1>
+        <p className="mt-3 italic">Everything I write about making my games, newest first.</p>
       </div>
+      {posts.length ? (
+        <ul className="space-y-3">
+          {posts.map((p) => <PostCard key={p.id} post={p} />)}
+        </ul>
+      ) : (
+        <p>Nothing yet. The first post is on its way.</p>
+      )}
       <SubscribeForm />
     </div>
   );

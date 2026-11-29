@@ -1,11 +1,32 @@
 @import "tailwindcss";
 
+/*
+  Direction : page perso faite main.
+  Blanc, noir, liens bleus soulignés, violets une fois visités.
+  Une seule police (serif système), pas de déco, pas d'arrondis.
+*/
 :root {
-  --background: #fafaf9;
-  --foreground: #1c1917;
-  --muted: #78716c;
-  --border: #e7e5e4;
-  --accent: #ea580c;
+  --background: #ffffff;
+  --foreground: #000000;
+  --muted: #555555;
+  --border: #000000;
+  --link: #1a3cd8;
+  --visited: #6b2bb0;
+  --mark: #fff176;
+  --button: #e9e9e9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #000000;
+    --foreground: #ffffff;
+    --muted: #b0b0b0;
+    --border: #ffffff;
+    --link: #8fa2ff;
+    --visited: #d1a3ff;
+    --mark: #5c5200;
+    --button: #2a2a2a;
+  }
 }
 
 @theme inline {
@@ -13,36 +34,70 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
-  --color-accent: var(--accent);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-link: var(--link);
+  --font-serif: "Times New Roman", Times, "Liberation Serif", serif;
+  --font-sans: var(--font-serif);
+  --font-mono: "Courier New", Courier, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0c0a09;
-    --foreground: #e7e5e4;
-    --muted: #a8a29e;
-    --border: #292524;
-    --accent: #fb923c;
-  }
-}
+html { font-size: 19px; }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-family: var(--font-serif);
+  line-height: 1.5;
 }
 
+::selection { background: var(--mark); }
+
+a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+a:visited { color: var(--visited); }
+a:hover { background: var(--foreground); color: var(--background); text-decoration: none; }
+
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+hr { border: 0; border-top: 2px solid var(--border); }
+
+/* Champs et boutons : presque ceux du navigateur */
+.field {
+  width: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  border: 2px inset var(--border);
+  border-radius: 0;
+  padding: 0.3rem 0.45rem;
+  font: inherit;
+}
+.btn {
+  display: inline-block;
+  background: var(--button);
+  color: var(--foreground);
+  border: 2px outset var(--border);
+  border-radius: 0;
+  padding: 0.25rem 0.9rem;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+a.btn, a.btn:visited { color: var(--foreground); }
+.btn:hover { background: var(--mark); color: var(--foreground); }
+.btn:active { border-style: inset; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+fieldset.box { border: 2px solid var(--border); padding: 0.75rem 1rem 1rem; }
+fieldset.box legend { padding: 0 0.35rem; font-weight: bold; }
+
 /* Contenu Markdown des posts */
-.prose { line-height: 1.75; }
-.prose > * + * { margin-top: 1.1em; }
-.prose h2 { font-size: 1.5rem; font-weight: 700; margin-top: 2em; }
-.prose h3 { font-size: 1.2rem; font-weight: 600; margin-top: 1.6em; }
-.prose a { color: var(--accent); text-decoration: underline; }
+.prose { line-height: 1.6; max-width: 36rem; }
+.prose > * + * { margin-top: 1em; }
+.prose h2 { font-size: 1.45rem; font-weight: bold; margin-top: 1.8em; }
+.prose h3 { font-size: 1.15rem; font-weight: bold; margin-top: 1.5em; }
 .prose ul { list-style: disc; padding-left: 1.5em; }
 .prose ol { list-style: decimal; padding-left: 1.5em; }
-.prose img, .prose video { border-radius: 0.5rem; max-width: 100%; }
-.prose blockquote { border-left: 3px solid var(--border); padding-left: 1em; color: var(--muted); }
-.prose code { font-family: var(--font-mono); font-size: 0.9em; background: var(--border); padding: 0.1em 0.35em; border-radius: 0.25rem; }
-.prose pre { background: #1c1917; color: #e7e5e4; padding: 1em; border-radius: 0.5rem; overflow-x: auto; }
+.prose img, .prose video { max-width: 100%; border: 1px solid var(--border); }
+.prose blockquote { border-left: 4px solid var(--border); padding-left: 1em; font-style: italic; }
+.prose hr { margin: 2em 0; }
+.prose code { font-family: var(--font-mono); font-size: 0.9em; background: var(--mark); padding: 0 0.2em; }
+.prose pre { border: 2px solid var(--border); padding: 0.8em 1em; overflow-x: auto; font-size: 0.85rem; line-height: 1.45; }
 .prose pre code { background: none; padding: 0; }

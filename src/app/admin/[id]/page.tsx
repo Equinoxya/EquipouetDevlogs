@@ -6,7 +6,7 @@ import type { Post } from "@/lib/types";
 
 export default function EditPostPage({ params, searchParams }: PageProps<"/admin/[id]">) {
   return (
-    <Suspense fallback={<p className="text-muted">Loading…</p>}>
+    <Suspense fallback={<p>Loading…</p>}>
       <Editor params={params} searchParams={searchParams} />
     </Suspense>
   );

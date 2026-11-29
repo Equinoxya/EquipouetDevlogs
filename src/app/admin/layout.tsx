@@ -6,14 +6,14 @@ import { logout } from "./actions";
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="space-y-8">
-      <div className="flex items-center gap-4 rounded-lg border border-border px-4 py-2 text-sm">
-        <Link href="/admin" className="font-semibold">Admin</Link>
-        <Link href="/admin/new" className="text-muted hover:text-foreground">New post</Link>
+      <div className="flex items-center gap-4 border-2 border-border px-3 py-1.5">
+        <Link href="/admin" className="font-bold">Admin</Link>
+        <Link href="/admin/new">New post</Link>
         <form action={logout} className="ml-auto">
-          <button className="text-muted hover:text-foreground">Sign out</button>
+          <button className="btn text-sm">Sign out</button>
         </form>
       </div>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}>
+      <Suspense fallback={<p>Loading…</p>}>
         <Guard>{children}</Guard>
       </Suspense>
     </div>
