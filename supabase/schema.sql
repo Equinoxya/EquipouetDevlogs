@@ -1,0 +1,72 @@
+-- Equipouet Devlog : schéma à coller dans Supabase > SQL Editor
+
+create table if not exists public.posts (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  title text not null,
+  excerpt text not null default '',
+  content text not null default '',
+  cover_url text,
+  published boolean not null default false,
+  published_at timestamptz,
+  emailed_at timestamptz,
+  bluesky_posted_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists posts_published_idx on public.posts (published, published_at desc);
+
+create table if not exists public.abonnes (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  confirme boolean not null default false,
+  token uuid not null default gen_random_uuid() unique,
+  created_at timestamptz not null default now()
+);
+
+-- RLS partout
+alter table public.posts enable row level security;
+alter table public.abonnes enable row level security;
+
+-- L'admin est identifié par app_metadata.role = 'admin' (non modifiable par l'utilisateur)
+create or replace function public.is_admin() returns boolean
+language sql stable security invoker
+as $$ select coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false) $$;
+
+-- posts : lecture publique des posts publiés, tout pour l'admin
+drop policy if exists "posts publics" on public.posts;
+create policy "posts publics" on public.posts for select
+  to anon, authenticated using (published = true);
+
+drop policy if exists "admin lit tout" on public.posts;
+create policy "admin lit tout" on public.posts for select
+  to authenticated using ((select public.is_admin()));
+
+drop policy if exists "admin insere" on public.posts;
+create policy "admin insere" on public.posts for insert
+  to authenticated with check ((select public.is_admin()));
+
+drop policy if exists "admin modifie" on public.posts;
+create policy "admin modifie" on public.posts for update
+  to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+
+drop policy if exists "admin supprime" on public.posts;
+create policy "admin supprime" on public.posts for delete
+  to authenticated using ((select public.is_admin()));
+
+-- abonnes : aucune policy pour anon. Les inscriptions passent par le serveur (clé secrète).
+drop policy if exists "admin lit abonnes" on public.abonnes;
+create policy "admin lit abonnes" on public.abonnes for select
+  to authenticated using ((select public.is_admin()));
+
+-- Exposition à la Data API (les nouvelles tables ne sont plus exposées automatiquement)
+grant select on public.posts to anon;
+grant select, insert, update, delete on public.posts to authenticated;
+grant select on public.abonnes to authenticated;
+grant all on public.posts, public.abonnes to service_role;
+
+-- Après avoir créé ton compte (Authentication > Users > Add user), donne-toi le rôle admin :
+-- update auth.users
+--   set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}'
+--   where email = 'ton@email.fr';
