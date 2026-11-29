@@ -6,7 +6,7 @@ import type { Post } from "@/lib/types";
 
 export default function AdminPage() {
   return (
-    <Suspense fallback={<p className="text-muted">Loading…</p>}>
+    <Suspense fallback={<p>Loading…</p>}>
       <PostList />
     </Suspense>
   );
@@ -22,23 +22,21 @@ async function PostList() {
   return (
     <div className="space-y-6">
       <div className="flex items-baseline justify-between">
-        <h1 className="text-2xl font-bold">Posts</h1>
+        <h1 className="text-2xl font-black">Posts</h1>
         <span className="text-sm text-muted">{count ?? 0} confirmed subscriber(s)</span>
       </div>
-      <ul className="divide-y divide-border rounded-xl border border-border">
+      <ul className="card divide-y divide-border">
         {(posts as Post[] | null)?.map((p) => (
-          <li key={p.id}>
-            <Link href={`/admin/${p.id}`} className="flex items-center gap-4 px-4 py-3 hover:bg-border/40">
-              <span className="flex-1 font-medium">{p.title}</span>
-              {p.emailed_at && <span title="Emailed">✉️</span>}
-              {p.bluesky_posted_at && <span title="Shared on Bluesky">🦋</span>}
-              <span className={`text-xs ${p.published ? "text-green-600" : "text-muted"}`}>
-                {p.published ? `Published ${formatDate(p.published_at)}` : "Draft"}
-              </span>
-            </Link>
+          <li key={p.id} className="flex flex-wrap items-center gap-2 px-5 py-3">
+            <Link href={`/admin/${p.id}`} className="flex-1 font-extrabold hover:underline">{p.title}</Link>{" "}
+            {p.emailed_at && <span title="Emailed">✉️</span>}
+            {p.bluesky_posted_at && <span title="Shared on Bluesky">🦋</span>}{" "}
+            <i className="text-sm text-muted">
+              ({p.published ? `published ${formatDate(p.published_at)}` : "draft"})
+            </i>
           </li>
         ))}
-        {!posts?.length && <li className="px-4 py-6 text-muted">No posts yet. <Link href="/admin/new" className="underline">Write the first one</Link></li>}
+        {!posts?.length && <li className="px-5 py-6 text-muted">No posts yet. <Link href="/admin/new">Write the first one</Link></li>}
       </ul>
     </div>
   );

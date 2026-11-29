@@ -1,58 +1,28 @@
 import Link from "next/link";
-import { site } from "@/content/site";
 import { getPublishedPosts } from "@/lib/posts";
 import { PostCard } from "@/components/PostCard";
-import { KofiButton } from "@/components/KofiButton";
-import { SubscribeForm } from "@/components/SubscribeForm";
+import { ProfileHeader } from "@/components/ProfileHeader";
+import { Sidebar } from "@/components/Sidebar";
 
 export default async function Home() {
-  const posts = await getPublishedPosts(3);
+  const posts = await getPublishedPosts(4);
   return (
-    <div className="space-y-16">
-      <section>
-        <h1 className="text-4xl font-bold tracking-tight">{site.name}</h1>
-        <p className="mt-3 text-xl text-muted">{site.tagline}</p>
-        <p className="mt-6 leading-relaxed">{site.bio}</p>
-        <KofiButton className="mt-6" />
-      </section>
-
-      <section>
-        <h2 className="text-2xl font-bold">Projects</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          {site.projects.map((p) => {
-            const inner = (
-              <>
-                <span className="text-xs font-medium uppercase tracking-wide text-accent">{p.status}</span>
-                <h3 className="mt-1 text-lg font-semibold">{p.title}</h3>
-                <p className="mt-1 text-sm text-muted">{p.description}</p>
-              </>
-            );
-            return p.href ? (
-              <Link key={p.title} href={p.href} className="rounded-xl border border-border p-5 hover:border-accent">
-                {inner}
-              </Link>
-            ) : (
-              <div key={p.title} className="rounded-xl border border-border p-5">{inner}</div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section>
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-2xl font-bold">Latest posts</h2>
-          <Link href="/devlog" className="text-sm text-muted hover:text-foreground">See all →</Link>
-        </div>
-        <div className="mt-6 space-y-8">
+    <>
+      <ProfileHeader active="/" />
+      <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 lg:grid-cols-[320px_1fr]">
+        <div className="order-2 lg:order-1"><Sidebar /></div>
+        <section className="order-1 space-y-4 lg:order-2">
+          <h2 className="text-xl font-extrabold">Latest posts</h2>
           {posts.length ? (
             posts.map((p) => <PostCard key={p.id} post={p} />)
           ) : (
-            <p className="text-muted">The first post is coming soon.</p>
+            <div className="card p-6 text-muted">The first post is on its way.</div>
           )}
-        </div>
-      </section>
-
-      <SubscribeForm />
-    </div>
+          {posts.length > 0 && (
+            <Link href="/devlog" className="btn w-full">See all posts</Link>
+          )}
+        </section>
+      </div>
+    </>
   );
 }

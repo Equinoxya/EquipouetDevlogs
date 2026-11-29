@@ -12,17 +12,17 @@ const messages: Record<string, string> = {
 
 export default function SubscribePage({ searchParams }: PageProps<"/subscribe">) {
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Subscription</h1>
+    <div className="card mx-auto mt-12 max-w-lg space-y-4 p-8 text-center">
+      <h1 className="text-3xl font-black">Subscription</h1>
       <Suspense>
         <Status searchParams={searchParams} />
       </Suspense>
-      <Link href="/devlog" className="text-accent underline">Back to the devlog</Link>
+      <Link href="/devlog" className="btn btn-primary">Back to the devlog</Link>
     </div>
   );
 }
 
 async function Status({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { status } = await searchParams;
-  return <p>{messages[String(status)] ?? messages.invalid}</p>;
+  return <p className="text-lg text-muted">{messages[String(status)] ?? messages.invalid}</p>;
 }

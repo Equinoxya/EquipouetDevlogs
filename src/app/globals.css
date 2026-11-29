@@ -1,31 +1,46 @@
 @import "tailwindcss";
 
+/*
+  Direction : page de créatrice, façon Ko-fi / Patreon.
+  Fond gris clair, cartes blanches arrondies, bannière + avatar,
+  jaune "pouet" pour tout ce qui sert à soutenir / s'abonner.
+*/
 :root {
-  --background: #fafaf9;
-  --foreground: #1c1917;
-  --muted: #78716c;
-  --border: #e7e5e4;
-  --accent: #ea580c;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-accent: var(--accent);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --background: #f1f2f4;
+  --card: #ffffff;
+  --foreground: #1d1e24;
+  --muted: #686c78;
+  --border: #e3e5ea;
+  --accent: #ffc83d;
+  --accent-hover: #ffb703;
+  --on-accent: #1d1e24;
+  --banner: #262840;
+  --link: #8a5a00;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0c0a09;
-    --foreground: #e7e5e4;
-    --muted: #a8a29e;
-    --border: #292524;
-    --accent: #fb923c;
+    --background: #16171b;
+    --card: #202228;
+    --foreground: #f1f1f3;
+    --muted: #a0a3ad;
+    --border: #2e3038;
+    --banner: #2f3150;
+    --link: #ffd36b;
   }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-banner: var(--banner);
+  --font-sans: var(--font-nunito);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 body {
@@ -33,16 +48,63 @@ body {
   color: var(--foreground);
 }
 
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.6rem 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  transition: background-color 120ms, transform 120ms;
+}
+.btn:hover { background: var(--background); }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; pointer-events: none; }
+.btn-primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-dark { background: var(--foreground); color: var(--card); border-color: transparent; }
+.btn-dark:hover { background: var(--foreground); opacity: 0.85; }
+
+.field {
+  width: 100%;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.6rem 0.85rem;
+}
+.field::placeholder { color: var(--muted); }
+.field:focus { outline: none; border-color: var(--foreground); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+  .btn:active { transform: none; }
+}
+
 /* Contenu Markdown des posts */
-.prose { line-height: 1.75; }
+.prose { font-size: 1.075rem; line-height: 1.75; }
 .prose > * + * { margin-top: 1.1em; }
-.prose h2 { font-size: 1.5rem; font-weight: 700; margin-top: 2em; }
-.prose h3 { font-size: 1.2rem; font-weight: 600; margin-top: 1.6em; }
-.prose a { color: var(--accent); text-decoration: underline; }
+.prose h2 { font-size: 1.5rem; font-weight: 800; margin-top: 1.8em; line-height: 1.25; }
+.prose h3 { font-size: 1.2rem; font-weight: 800; margin-top: 1.5em; }
+.prose a { color: var(--link); font-weight: 700; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.prose strong { font-weight: 800; }
 .prose ul { list-style: disc; padding-left: 1.5em; }
 .prose ol { list-style: decimal; padding-left: 1.5em; }
-.prose img, .prose video { border-radius: 0.5rem; max-width: 100%; }
-.prose blockquote { border-left: 3px solid var(--border); padding-left: 1em; color: var(--muted); }
-.prose code { font-family: var(--font-mono); font-size: 0.9em; background: var(--border); padding: 0.1em 0.35em; border-radius: 0.25rem; }
-.prose pre { background: #1c1917; color: #e7e5e4; padding: 1em; border-radius: 0.5rem; overflow-x: auto; }
+.prose img, .prose video { max-width: 100%; border-radius: 0.75rem; }
+.prose blockquote { border-left: 4px solid var(--accent); padding-left: 1em; color: var(--muted); }
+.prose code { font-family: var(--font-mono); font-size: 0.88em; background: var(--background); padding: 0.1em 0.35em; border-radius: 0.35rem; }
+.prose pre { background: #1d1e24; color: #f1f1f3; padding: 1em 1.2em; border-radius: 0.75rem; overflow-x: auto; font-size: 0.9rem; }
 .prose pre code { background: none; padding: 0; }

@@ -6,31 +6,28 @@ import { subscribe, type SubscribeState } from "@/app/subscribe/actions";
 export function SubscribeForm() {
   const [state, action, pending] = useActionState<SubscribeState, FormData>(subscribe, {});
   return (
-    <form action={action} className="rounded-xl border border-border p-5">
-      <p className="font-semibold">Get the big posts by email</p>
-      <p className="mt-1 text-sm text-muted">No spam, one-click unsubscribe.</p>
+    <form id="subscribe" action={action} className="card scroll-mt-20 p-5">
+      <h2 className="text-lg font-extrabold">Get the big posts by email</h2>
+      <p className="mt-1 text-sm text-muted">Only the milestones. Unsubscribe in one click.</p>
       {state.ok ? (
-        <p className="mt-4 text-sm">{state.message}</p>
+        <p className="mt-4 rounded-xl bg-accent/25 px-4 py-3 text-sm font-semibold">{state.message}</p>
       ) : (
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <div className="mt-4 space-y-2">
           <input
             type="email"
             name="email"
             required
             placeholder="you@example.com"
             aria-label="Email address"
-            className="flex-1 rounded-lg border border-border bg-transparent px-3 py-2"
+            className="field"
           />
           <input type="text" name="site" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-          <button
-            disabled={pending}
-            className="rounded-lg bg-foreground px-4 py-2 font-medium text-background disabled:opacity-50"
-          >
-            {pending ? "…" : "Subscribe"}
+          <button disabled={pending} className="btn btn-dark w-full">
+            {pending ? "Subscribing…" : "Subscribe"}
           </button>
         </div>
       )}
-      {!state.ok && state.message && <p className="mt-2 text-sm text-red-600">{state.message}</p>}
+      {!state.ok && state.message && <p className="mt-2 text-sm font-semibold text-red-600">{state.message}</p>}
     </form>
   );
 }

@@ -6,7 +6,7 @@ import type { Post } from "@/lib/types";
 
 export default function EditPostPage({ params, searchParams }: PageProps<"/admin/[id]">) {
   return (
-    <Suspense fallback={<p className="text-muted">Loading…</p>}>
+    <Suspense fallback={<p>Loading…</p>}>
       <Editor params={params} searchParams={searchParams} />
     </Suspense>
   );
@@ -25,7 +25,7 @@ async function Editor({
   if (!post) notFound();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Edit post</h1>
+      <h1 className="text-2xl font-black">Edit post</h1>
       <PostForm key={post.updated_at} post={post as Post} initialMessage={typeof msg === "string" ? msg : undefined} />
     </div>
   );

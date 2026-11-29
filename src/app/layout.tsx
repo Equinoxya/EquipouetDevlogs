@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Nunito } from "next/font/google";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/posts";
+import { Avatar } from "@/components/Avatar";
+import { KofiButton } from "@/components/KofiButton";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -17,23 +18,29 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans">
-        <header className="border-b border-border">
-          <nav className="mx-auto flex max-w-3xl items-center gap-6 px-5 py-4">
-            <Link href="/" className="font-bold tracking-tight">{site.name}</Link>
-            <Link href="/devlog" className="text-muted hover:text-foreground">Devlog</Link>
-            <a href="/rss.xml" className="ml-auto text-sm text-muted hover:text-foreground">RSS</a>
+    <html lang="en" className={`${nunito.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col font-sans">
+        <header className="sticky top-0 z-10 border-b border-border bg-card/90 backdrop-blur">
+          <nav className="mx-auto flex max-w-5xl items-center gap-5 px-4 py-2.5">
+            <Link href="/" className="flex items-center gap-2.5 font-black">
+              <Avatar size={32} />
+              {site.name}
+            </Link>
+            <Link href="/devlog" className="ml-auto hidden font-bold text-muted hover:text-foreground sm:block">Devlog</Link>
+            <a href="/rss.xml" className="hidden font-bold text-muted hover:text-foreground sm:block">RSS</a>
+            <KofiButton label="Support" className="ml-auto !px-4 !py-2 text-sm sm:ml-0" />
           </nav>
         </header>
-        <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-10">{children}</main>
-        <footer className="border-t border-border">
-          <div className="mx-auto flex max-w-3xl flex-wrap gap-4 px-5 py-6 text-sm text-muted">
+        <main className="flex-1">{children}</main>
+        <footer className="mt-16 border-t border-border bg-card">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6 text-sm">
+            <span className="font-black">{site.name}</span>
             {site.links.map((l) => (
-              <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="hover:text-foreground">
+              <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="font-semibold text-muted hover:text-foreground">
                 {l.label}
               </a>
             ))}
+            <a href="/rss.xml" className="font-semibold text-muted hover:text-foreground">RSS</a>
           </div>
         </footer>
       </body>
