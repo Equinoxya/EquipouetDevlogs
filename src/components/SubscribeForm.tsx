@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { subscribe, type SubscribeState } from "@/app/subscribe/actions";
 
@@ -28,6 +29,10 @@ export function SubscribeForm() {
         </div>
       )}
       {!state.ok && state.message && <p className="mt-2 text-sm font-semibold text-red-600">{state.message}</p>}
+      <p className="mt-3 text-xs text-muted">
+        Your email is only used to send devlog posts.{" "}
+        <Link href="/privacy" className="underline hover:text-foreground">Privacy policy</Link>
+      </p>
     </form>
   );
 }

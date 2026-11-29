@@ -22,6 +22,7 @@ create table if not exists public.abonnes (
   email text not null unique,
   confirme boolean not null default false,
   token uuid not null default gen_random_uuid() unique,
+  confirmation_sent_at timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -32,6 +33,7 @@ alter table public.abonnes enable row level security;
 -- L'admin est identifié par app_metadata.role = 'admin' (non modifiable par l'utilisateur)
 create or replace function public.is_admin() returns boolean
 language sql stable security invoker
+set search_path = ''
 as $$ select coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false) $$;
 
 -- posts : lecture publique des posts publiés, tout pour l'admin
@@ -65,6 +67,15 @@ grant select on public.posts to anon;
 grant select, insert, update, delete on public.posts to authenticated;
 grant select on public.abonnes to authenticated;
 grant all on public.posts, public.abonnes to service_role;
+revoke truncate, trigger, references on public.posts, public.abonnes from anon, authenticated;
+
+-- RGPD : les inscriptions jamais confirmées sont supprimées après 7 jours
+create extension if not exists pg_cron;
+select cron.schedule(
+  'purge-unconfirmed-subscribers',
+  '17 3 * * *',
+  $$ delete from public.abonnes where confirme = false and created_at < now() - interval '7 days' $$
+);
 
 -- Après avoir créé ton compte (Authentication > Users > Add user), donne-toi le rôle admin :
 -- update auth.users
