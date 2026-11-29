@@ -4,6 +4,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export type CommentState = { ok?: boolean; message?: string };
 
+// FormData values can be File objects: only keep strings.
+const field = (formData: FormData, key: string) => {
+  const v = formData.get(key);
+  return typeof v === "string" ? v : "";
+};
+
 const MIN_FILL_MS = 3000; // bots submit instantly
 const MAX_PENDING_PER_HOUR = 30; // global flood guard
 
@@ -12,12 +18,12 @@ export async function addComment(_prev: CommentState, formData: FormData): Promi
 
   // Honeypot and timing: silently accept, store nothing.
   if (formData.get("website")) return done;
-  const startedAt = Number(formData.get("t"));
+  const startedAt = Number(field(formData, "t"));
   if (!startedAt || Date.now() - startedAt < MIN_FILL_MS) return done;
 
-  const postId = String(formData.get("post_id") ?? "");
-  const name = String(formData.get("name") ?? "").trim();
-  const body = String(formData.get("body") ?? "").trim();
+  const postId = field(formData, "post_id");
+  const name = field(formData, "name").trim();
+  const body = field(formData, "body").trim();
 
   if (!name || name.length > 40) return { message: "Please enter a name (40 characters max)." };
   if (!body || body.length > 2000) return { message: "Please write a comment (2000 characters max)." };

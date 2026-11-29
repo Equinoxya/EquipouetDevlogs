@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { addComment, type CommentState } from "@/app/devlog/actions";
 
-export function CommentForm({ postId }: { postId: string }) {
+export function CommentForm({ postId }: Readonly<{ postId: string }>) {
   const [state, action, pending] = useActionState<CommentState, FormData>(addComment, {});
   // When the form appeared: bots that submit instantly are ignored by the server.
   const startedAt = useRef(0);
@@ -34,7 +34,7 @@ export function CommentForm({ postId }: { postId: string }) {
       </label>
       {state.message && <p className="text-sm font-semibold text-red-600">{state.message}</p>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <button disabled={pending} className="btn btn-primary">
+        <button type="submit" disabled={pending} className="btn btn-primary">
           {pending ? "Sending…" : "Post comment"}
         </button>
         <p className="text-xs text-muted">

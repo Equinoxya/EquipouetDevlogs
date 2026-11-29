@@ -2,7 +2,7 @@ import { getApprovedComments } from "@/lib/comments";
 import { formatDate } from "@/lib/posts";
 import { CommentForm } from "./CommentForm";
 
-export async function Comments({ postId }: { postId: string }) {
+export async function Comments({ postId }: Readonly<{ postId: string }>) {
   const comments = await getApprovedComments(postId);
   return (
     <section id="comments" className="card scroll-mt-20 p-6 sm:p-10">

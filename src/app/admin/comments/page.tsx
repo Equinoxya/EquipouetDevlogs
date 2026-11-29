@@ -53,7 +53,7 @@ async function CommentList() {
   );
 }
 
-function CommentRow({ c }: { c: Row }) {
+function CommentRow({ c }: Readonly<{ c: Row }>) {
   return (
     <article className="card p-5">
       <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
@@ -70,12 +70,12 @@ function CommentRow({ c }: { c: Row }) {
         {!c.approved && (
           <form action={approveComment}>
             <input type="hidden" name="id" value={c.id} />
-            <button className="btn btn-primary !px-4 !py-1.5 text-sm">Approve</button>
+            <button type="submit" className="btn btn-primary !px-4 !py-1.5 text-sm">Approve</button>
           </form>
         )}
         <form action={deleteComment}>
           <input type="hidden" name="id" value={c.id} />
-          <button className="btn !px-4 !py-1.5 text-sm text-red-600">Delete</button>
+          <button type="submit" className="btn !px-4 !py-1.5 text-sm text-red-600">Delete</button>
         </form>
       </div>
     </article>

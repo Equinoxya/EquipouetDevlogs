@@ -84,15 +84,20 @@ export async function deletePost(formData: FormData) {
   redirect("/admin");
 }
 
+const idField = (formData: FormData) => {
+  const v = formData.get("id");
+  return typeof v === "string" ? v : "";
+};
+
 export async function approveComment(formData: FormData) {
   const { supabase } = await requireAdmin();
-  await supabase.from("comments").update({ approved: true }).eq("id", String(formData.get("id")));
+  await supabase.from("comments").update({ approved: true }).eq("id", idField(formData));
   updateTag(COMMENTS_TAG);
 }
 
 export async function deleteComment(formData: FormData) {
   const { supabase } = await requireAdmin();
-  await supabase.from("comments").delete().eq("id", String(formData.get("id")));
+  await supabase.from("comments").delete().eq("id", idField(formData));
   updateTag(COMMENTS_TAG);
 }
 
