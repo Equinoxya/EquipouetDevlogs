@@ -22,13 +22,13 @@ async function PostList() {
   return (
     <div className="space-y-6">
       <div className="flex items-baseline justify-between">
-        <h1 className="text-2xl font-bold">Posts</h1>
+        <h1 className="text-2xl font-black">Posts</h1>
         <span className="text-sm text-muted">{count ?? 0} confirmed subscriber(s)</span>
       </div>
-      <ul className="list-disc space-y-1 pl-6">
+      <ul className="card divide-y divide-border">
         {(posts as Post[] | null)?.map((p) => (
-          <li key={p.id}>
-            <Link href={`/admin/${p.id}`} className="font-bold">{p.title}</Link>{" "}
+          <li key={p.id} className="flex flex-wrap items-center gap-2 px-5 py-3">
+            <Link href={`/admin/${p.id}`} className="flex-1 font-extrabold hover:underline">{p.title}</Link>{" "}
             {p.emailed_at && <span title="Emailed">✉️</span>}
             {p.bluesky_posted_at && <span title="Shared on Bluesky">🦋</span>}{" "}
             <i className="text-sm text-muted">
@@ -36,7 +36,7 @@ async function PostList() {
             </i>
           </li>
         ))}
-        {!posts?.length && <li>No posts yet. <Link href="/admin/new">Write the first one</Link></li>}
+        {!posts?.length && <li className="px-5 py-6 text-muted">No posts yet. <Link href="/admin/new">Write the first one</Link></li>}
       </ul>
     </div>
   );

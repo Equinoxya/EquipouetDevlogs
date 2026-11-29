@@ -42,8 +42,8 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
           <textarea name="content" rows={20} defaultValue={post?.content} className={`${input} font-mono text-sm`} />
         </label>
 
-        <fieldset className="box space-y-3">
-          <legend className="px-1 text-sm font-medium">On publish</legend>
+        <fieldset className="card space-y-3 p-5">
+          <legend className="px-1 font-extrabold">On publish</legend>
           <label className="flex items-center gap-2">
             <input type="checkbox" name="send_email" disabled={!!post?.emailed_at} />
             <span>Email to subscribers {post?.emailed_at && <em className="text-muted">(already sent)</em>}</span>
@@ -64,13 +64,13 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
           </button>
           {!published ? (
             <button name="intent" value="publish" disabled={pending}
-              className="btn font-bold">
+              className="btn btn-primary">
               Publish
             </button>
           ) : (
             <>
               <button name="intent" value="publish" disabled={pending}
-                className="btn font-bold">
+                className="btn btn-primary">
                 Save + email/share
               </button>
               <button name="intent" value="unpublish" disabled={pending}
@@ -86,7 +86,7 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
 
         {pending && <p className="text-sm text-muted">Working…</p>}
         {state.messages.length > 0 && (
-          <ul className="border-2 border-border px-4 py-3 text-sm">
+          <ul className="card px-4 py-3 text-sm">
             {state.messages.map((m) => <li key={m}>{m}</li>)}
           </ul>
         )}
@@ -95,7 +95,7 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
       {post && (
         <form action={deletePost} onSubmit={(e) => { if (!confirm("Delete this post permanently?")) e.preventDefault(); }}>
           <input type="hidden" name="id" value={post.id} />
-          <button className="btn text-sm text-red-700">Delete post</button>
+          <button className="text-sm font-bold text-red-600 hover:underline">Delete post</button>
         </form>
       )}
     </div>

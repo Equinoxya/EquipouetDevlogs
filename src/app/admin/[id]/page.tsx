@@ -25,7 +25,7 @@ async function Editor({
   if (!post) notFound();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Edit post</h1>
+      <h1 className="text-2xl font-black">Edit post</h1>
       <PostForm key={post.updated_at} post={post as Post} initialMessage={typeof msg === "string" ? msg : undefined} />
     </div>
   );
