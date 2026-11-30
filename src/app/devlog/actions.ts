@@ -1,6 +1,8 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { COMMENTS_TAG } from "@/lib/comments";
 
 export type CommentState = { ok?: boolean; message?: string };
 
@@ -11,10 +13,10 @@ const field = (formData: FormData, key: string) => {
 };
 
 const MIN_FILL_MS = 3000; // bots submit instantly
-const MAX_PENDING_PER_HOUR = 30; // global flood guard
+const MAX_PER_HOUR = 30; // global flood guard
 
 export async function addComment(_prev: CommentState, formData: FormData): Promise<CommentState> {
-  const done = { ok: true, message: "Thanks! Your comment will appear once it's approved." };
+  const done = { ok: true, message: "Thanks! Your comment is published." };
 
   // Honeypot and timing: silently accept, store nothing.
   if (formData.get("website")) return done;
@@ -38,13 +40,13 @@ export async function addComment(_prev: CommentState, formData: FormData): Promi
   const { count } = await admin
     .from("comments")
     .select("id", { count: "exact", head: true })
-    .eq("approved", false)
     .gte("created_at", since);
-  if ((count ?? 0) >= MAX_PENDING_PER_HOUR) {
+  if ((count ?? 0) >= MAX_PER_HOUR) {
     return { message: "Comments are paused for a moment. Please try again later." };
   }
 
-  const { error } = await admin.from("comments").insert({ post_id: postId, author_name: name, body });
+  const { error } = await admin.from("comments").insert({ post_id: postId, author_name: name, body, approved: true });
   if (error) return { message: "Something went wrong, please try again later." };
+  updateTag(COMMENTS_TAG);
   return done;
 }
