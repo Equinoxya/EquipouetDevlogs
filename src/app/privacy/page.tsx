@@ -31,7 +31,7 @@ export default function PrivacyPage() {
           <p>
             <strong>If you leave a comment</strong>, the site stores the name you choose, your message,
             the post it belongs to and the date. No email address and no IP address are stored. Your name
-            and message become public once the comment is approved.
+            and message are published right away (the site owner can remove a comment at any time).
           </p>
           <p>
             <strong>If you just read the site</strong>, nothing is stored about you. There are no

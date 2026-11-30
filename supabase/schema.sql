@@ -89,9 +89,11 @@ create table if not exists public.comments (
   author_name text not null check (char_length(author_name) between 1 and 40),
   body text not null check (char_length(body) between 1 and 2000),
   approved boolean not null default false,
+  notified boolean not null default false, -- inclus dans un mail de notification
   created_at timestamptz not null default now()
 );
 create index if not exists comments_post_idx on public.comments (post_id, approved, created_at);
+alter table public.comments add column if not exists notified boolean not null default false;
 alter table public.comments enable row level security;
 
 drop policy if exists "commentaires publics" on public.comments;

@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "schedules": {
     "comments-digest": {
-      "schedule": "0 12 * * *",
+      "schedule": "0 9,14,19 * * *",
       "timezone": "Europe/Paris",
       "path": "/api/cron/comments-digest",
       "requestMethod": "GET"

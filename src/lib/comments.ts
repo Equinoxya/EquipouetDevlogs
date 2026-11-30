@@ -12,7 +12,7 @@ export type Comment = {
   created_at: string;
 };
 
-// Approved comments of a post, oldest first. Refreshed when the admin approves or deletes one.
+// Approved comments of a post, oldest first. Refreshed when a comment is posted, approved or deleted.
 export async function getApprovedComments(postId: string): Promise<Comment[]> {
   "use cache";
   cacheLife("hours");
