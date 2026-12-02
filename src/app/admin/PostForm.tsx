@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { savePost, deletePost, type SaveState } from "./actions";
 import type { Post } from "@/lib/types";
+import { ImageUpload } from "./ImageUpload";
 import { formatParis, isoToParisLocal } from "@/lib/paris-time";
 
 const input = "field";
@@ -13,6 +14,16 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
   });
   const [published, setPublished] = useState(post?.published ?? false);
   const scheduled = !published && !!post?.scheduled_at;
+  const [cover, setCover] = useState(post?.cover_url ?? "");
+  const contentRef = useRef<HTMLTextAreaElement>(null);
+
+  // Inserts a Markdown image at the cursor position in the content.
+  function insertImage(url: string) {
+    const el = contentRef.current;
+    if (!el) return;
+    el.setRangeText(`\n![](${url})\n`, el.selectionStart, el.selectionEnd, "end");
+    el.focus();
+  }
 
   return (
     <div className="space-y-6">
@@ -37,12 +48,18 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
         </label>
         <label className="block space-y-1">
           <span className="font-bold">Cover image (URL)</span>
-          <input name="cover_url" type="url" defaultValue={post?.cover_url ?? ""} className={input} />
+          <input name="cover_url" type="url" value={cover} onChange={(e) => setCover(e.target.value)} className={input} />
         </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <ImageUpload label="Upload cover" onUploaded={setCover} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {cover && <img src={cover} alt="" className="h-20 rounded object-cover" />}
+        </div>
         <label className="block space-y-1">
           <span className="font-bold">Content (Markdown)</span>
-          <textarea name="content" rows={20} defaultValue={post?.content} className={`${input} font-mono text-sm`} />
+          <textarea ref={contentRef} name="content" rows={20} defaultValue={post?.content} className={`${input} font-mono text-sm`} />
         </label>
+        <ImageUpload label="Insert image in content" onUploaded={insertImage} />
 
         <fieldset className="card space-y-3 p-5">
           <legend className="px-1 font-extrabold">On publish {!published && <span className="font-normal text-muted">(now or scheduled)</span>}</legend>

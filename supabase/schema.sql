@@ -122,3 +122,19 @@ alter table public.posts add column if not exists schedule_email boolean not nul
 alter table public.posts add column if not exists schedule_bluesky boolean not null default false;
 alter table public.posts add column if not exists schedule_accroche text;
 create index if not exists posts_scheduled_idx on public.posts (scheduled_at) where published = false;
+
+-- Images envoyées depuis l'admin (bucket public : lecture libre, écriture admin seulement)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('images', 'images', true, 5242880, array['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+on conflict (id) do update set public = excluded.public,
+  file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "admin envoie images" on storage.objects;
+create policy "admin envoie images" on storage.objects for insert
+  to authenticated with check (bucket_id = 'images' and (select public.is_admin()));
+drop policy if exists "admin modifie images" on storage.objects;
+create policy "admin modifie images" on storage.objects for update
+  to authenticated using (bucket_id = 'images' and (select public.is_admin()));
+drop policy if exists "admin supprime images" on storage.objects;
+create policy "admin supprime images" on storage.objects for delete
+  to authenticated using (bucket_id = 'images' and (select public.is_admin()));
