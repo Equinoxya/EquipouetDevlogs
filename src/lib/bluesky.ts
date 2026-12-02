@@ -13,7 +13,11 @@ export async function shareOnBluesky(post: Post, accroche?: string) {
   await agent.login({ identifier, password });
 
   const url = `${siteUrl()}/devlog/${post.slug}`;
-  const intro = (accroche?.trim() || `New devlog post: ${post.title}`).slice(0, 250);
+  // Bluesky allows 300 characters in total, link included: trim the intro to fit.
+  const max = 300 - url.length - 2;
+  let intro = accroche?.trim() || `New devlog post: ${post.title}`;
+  const chars = [...new Intl.Segmenter().segment(intro)].map((s) => s.segment);
+  if (chars.length > max) intro = chars.slice(0, max - 1).join("").trimEnd() + "…";
   const rt = new RichText({ text: `${intro}\n\n${url}` });
   await rt.detectFacets(agent);
 
