@@ -2,6 +2,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Post } from "@/lib/types";
 
+export { slugify } from "@/lib/slugify";
+
 export const POSTS_TAG = "posts";
 
 export async function getPublishedPosts(limit?: number): Promise<Post[]> {
@@ -46,16 +48,6 @@ export function formatDate(iso: string | null) {
     month: "long",
     year: "numeric",
   });
-}
-
-export function slugify(input: string) {
-  return input
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
 }
 
 export const siteUrl = () =>

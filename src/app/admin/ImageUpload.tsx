@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
-import { slugify } from "@/lib/posts";
+import { slugify } from "@/lib/slugify";
 
 export const IMAGES_BUCKET = "images";
 const MAX_BYTES = 5 * 1024 * 1024;
