@@ -33,9 +33,7 @@ async function PostList() {
             {p.emailed_at && <span title="Emailed">✉️</span>}
             {p.bluesky_posted_at && <span title="Shared on Bluesky">🦋</span>}{" "}
             <i className="text-sm text-muted">
-              ({p.published
-                ? `published ${formatDate(p.published_at)}`
-                : p.scheduled_at ? `⏰ scheduled ${formatParis(p.scheduled_at)}` : "draft"})
+              ({postStatus(p)})
             </i>
           </li>
         ))}
@@ -43,4 +41,10 @@ async function PostList() {
       </ul>
     </div>
   );
+}
+
+function postStatus(p: Post) {
+  if (p.published) return `published ${formatDate(p.published_at)}`;
+  if (p.scheduled_at) return `⏰ scheduled ${formatParis(p.scheduled_at)}`;
+  return "draft";
 }

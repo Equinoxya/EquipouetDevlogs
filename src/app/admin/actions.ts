@@ -39,7 +39,8 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
   if (intent === "unpublish") fields.published = false;
   if (intent === "unschedule") fields.scheduled_at = null;
   if (intent === "schedule") {
-    const at = parisLocalToIso(String(formData.get("scheduled_at") ?? ""));
+    const rawAt = formData.get("scheduled_at");
+    const at = typeof rawAt === "string" ? parisLocalToIso(rawAt) : null;
     if (!at) return { messages: ["Pick a date and time to schedule the post."] };
     if (new Date(at) <= new Date()) return { messages: ["The scheduled time must be in the future."] };
     fields.published = false;
@@ -66,13 +67,7 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
     post = data as Post;
   }
 
-  const messages = [
-    post.published
-      ? "Post published."
-      : post.scheduled_at
-        ? `Scheduled for ${formatParis(post.scheduled_at)}.`
-        : intent === "unschedule" ? "Schedule cancelled, post is a draft." : "Draft saved.",
-  ];
+  const messages = [statusMessage(post, intent)];
 
   if (post.published) {
     messages.push(...(await announcePost(supabase, post, { email: sendEmail, bluesky: shareBluesky, accroche })));
@@ -82,6 +77,13 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
 
   // Redirect so the result message survives the form being remounted with fresh data.
   redirect(`/admin/${post.id}?msg=${encodeURIComponent(messages.join(" "))}`);
+}
+
+function statusMessage(post: Post, intent: FormDataEntryValue | null) {
+  if (post.published) return "Post published.";
+  if (post.scheduled_at) return `Scheduled for ${formatParis(post.scheduled_at)}.`;
+  if (intent === "unschedule") return "Schedule cancelled, post is a draft.";
+  return "Draft saved.";
 }
 
 export async function deletePost(formData: FormData) {

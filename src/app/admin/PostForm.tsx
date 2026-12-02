@@ -70,11 +70,11 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
               <input type="datetime-local" name="scheduled_at" defaultValue={isoToParisLocal(post?.scheduled_at ?? null)} className={input} />
             </label>
             <div className="flex flex-wrap gap-3">
-              <button name="intent" value="schedule" disabled={pending} className="btn">
+              <button type="submit" name="intent" value="schedule" disabled={pending} className="btn">
                 {scheduled ? "Update schedule" : "Schedule"}
               </button>
               {scheduled && (
-                <button name="intent" value="unschedule" disabled={pending} className="btn">
+                <button type="submit" name="intent" value="unschedule" disabled={pending} className="btn">
                   Cancel schedule
                 </button>
               )}
