@@ -59,7 +59,6 @@ export function Sidebar({ about = true }: { about?: boolean }) {
         </div>
       )}
 
-      <SupportCard />
       <SubscribeForm />
     </aside>
   );

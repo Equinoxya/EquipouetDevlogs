@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { site } from "@/content/site";
 import { Avatar } from "./Avatar";
-import { KofiButton } from "./KofiButton";
 
 const tabs = [
   { href: "/", label: "Home" },
@@ -20,7 +19,6 @@ export function ProfileHeader({ active }: { active: "/" | "/devlog" }) {
         <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{site.name}</h1>
         <p className="mx-auto mt-1 max-w-xl text-lg text-muted">{site.tagline}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
-          <KofiButton />
           <a href="#subscribe" className="btn">Get posts by email</a>
         </div>
         <nav className="mt-6 flex justify-center gap-8" aria-label="Sections">
