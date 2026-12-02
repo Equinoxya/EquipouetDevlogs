@@ -6,6 +6,12 @@
       "timezone": "Europe/Paris",
       "path": "/api/cron/comments-digest",
       "requestMethod": "GET"
+    },
+    "publish-scheduled": {
+      "schedule": "*/15 * * * *",
+      "timezone": "Europe/Paris",
+      "path": "/api/cron/publish-scheduled",
+      "requestMethod": "GET"
     }
   }
 }

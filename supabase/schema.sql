@@ -115,3 +115,10 @@ revoke all on public.comments from anon, authenticated;
 grant select on public.comments to anon;
 grant select, update, delete on public.comments to authenticated;
 grant all on public.comments to service_role;
+
+-- Posts programmés : publiés automatiquement par /api/cron/publish-scheduled
+alter table public.posts add column if not exists scheduled_at timestamptz;
+alter table public.posts add column if not exists schedule_email boolean not null default false;
+alter table public.posts add column if not exists schedule_bluesky boolean not null default false;
+alter table public.posts add column if not exists schedule_accroche text;
+create index if not exists posts_scheduled_idx on public.posts (scheduled_at) where published = false;

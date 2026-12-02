@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { savePost, deletePost, type SaveState } from "./actions";
 import type { Post } from "@/lib/types";
+import { formatParis, isoToParisLocal } from "@/lib/paris-time";
 
 const input = "field";
 
@@ -11,6 +12,7 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
     messages: initialMessage ? [initialMessage] : [],
   });
   const [published, setPublished] = useState(post?.published ?? false);
+  const scheduled = !published && !!post?.scheduled_at;
 
   return (
     <div className="space-y-6">
@@ -43,29 +45,52 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
         </label>
 
         <fieldset className="card space-y-3 p-5">
-          <legend className="px-1 font-extrabold">On publish</legend>
+          <legend className="px-1 font-extrabold">On publish {!published && <span className="font-normal text-muted">(now or scheduled)</span>}</legend>
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="send_email" disabled={!!post?.emailed_at} />
+            <input type="checkbox" name="send_email" defaultChecked={scheduled && post?.schedule_email} disabled={!!post?.emailed_at} />
             <span>Email to subscribers {post?.emailed_at && <em className="text-muted">(already sent)</em>}</span>
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" name="share_bluesky" defaultChecked={!post?.bluesky_posted_at} disabled={!!post?.bluesky_posted_at} />
+            <input type="checkbox" name="share_bluesky" defaultChecked={scheduled ? post?.schedule_bluesky : !post?.bluesky_posted_at} disabled={!!post?.bluesky_posted_at} />
             <span>Share on Bluesky {post?.bluesky_posted_at && <em className="text-muted">(already shared)</em>}</span>
           </label>
           {!post?.bluesky_posted_at && (
-            <input name="accroche" placeholder="Bluesky post text (optional)" maxLength={250} className={input} />
+            <input name="accroche" defaultValue={post?.schedule_accroche ?? ""} placeholder="Bluesky post text (optional)" maxLength={250} className={input} />
           )}
         </fieldset>
+
+        {!published && (
+          <fieldset className="card space-y-3 p-5">
+            <legend className="px-1 font-extrabold">Schedule</legend>
+            {scheduled && (
+              <p className="text-sm">⏰ Will be published on <strong>{formatParis(post!.scheduled_at)}</strong></p>
+            )}
+            <label className="block space-y-1">
+              <span className="font-bold">Publish on <span className="text-muted">(Paris time, within 15 min)</span></span>
+              <input type="datetime-local" name="scheduled_at" defaultValue={isoToParisLocal(post?.scheduled_at ?? null)} className={input} />
+            </label>
+            <div className="flex flex-wrap gap-3">
+              <button type="submit" name="intent" value="schedule" disabled={pending} className="btn">
+                {scheduled ? "Update schedule" : "Schedule"}
+              </button>
+              {scheduled && (
+                <button type="submit" name="intent" value="unschedule" disabled={pending} className="btn">
+                  Cancel schedule
+                </button>
+              )}
+            </div>
+          </fieldset>
+        )}
 
         <div className="flex flex-wrap gap-3">
           <button name="intent" value="draft" disabled={pending}
             className="btn">
-            {published ? "Save" : "Save draft"}
+            {published || scheduled ? "Save" : "Save draft"}
           </button>
           {!published ? (
             <button name="intent" value="publish" disabled={pending}
               className="btn btn-primary">
-              Publish
+              Publish now
             </button>
           ) : (
             <>
