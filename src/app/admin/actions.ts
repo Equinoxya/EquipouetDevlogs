@@ -5,8 +5,8 @@ import { updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { POSTS_TAG, slugify } from "@/lib/posts";
 import { COMMENTS_TAG } from "@/lib/comments";
-import { sendPostToSubscribers } from "@/lib/email";
-import { shareOnBluesky } from "@/lib/bluesky";
+import { announcePost } from "@/lib/announce";
+import { formatParis, parisLocalToIso } from "@/lib/paris-time";
 import type { Post } from "@/lib/types";
 
 export type SaveState = { ok?: boolean; messages: string[] };
@@ -17,7 +17,7 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
   const id = (formData.get("id") as string) || null;
   const title = String(formData.get("title") ?? "").trim();
   const slug = slugify(String(formData.get("slug") ?? "") || title);
-  const intent = formData.get("intent"); // "draft" | "publish" | "unpublish"
+  const intent = formData.get("intent"); // "draft" | "publish" | "unpublish" | "schedule" | "unschedule"
   const sendEmail = formData.get("send_email") === "on";
   const shareBluesky = formData.get("share_bluesky") === "on";
   const accroche = String(formData.get("accroche") ?? "");
@@ -32,8 +32,25 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
     cover_url: String(formData.get("cover_url") ?? "").trim() || null,
     updated_at: new Date().toISOString(),
   };
-  if (intent === "publish") fields.published = true;
+  if (intent === "publish") {
+    fields.published = true;
+    fields.scheduled_at = null;
+  }
   if (intent === "unpublish") fields.published = false;
+  if (intent === "unschedule") fields.scheduled_at = null;
+  if (intent === "schedule") {
+    const at = parisLocalToIso(String(formData.get("scheduled_at") ?? ""));
+    if (!at) return { messages: ["Pick a date and time to schedule the post."] };
+    if (new Date(at) <= new Date()) return { messages: ["The scheduled time must be in the future."] };
+    fields.published = false;
+    fields.scheduled_at = at;
+  }
+  // Remember the email / Bluesky choices, used when the scheduled post goes live.
+  if (intent === "schedule" || intent === "draft") {
+    fields.schedule_email = sendEmail;
+    fields.schedule_bluesky = shareBluesky;
+    fields.schedule_accroche = accroche.trim() || null;
+  }
 
   let post: Post;
   if (id) {
@@ -49,28 +66,16 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
     post = data as Post;
   }
 
-  const messages = [post.published ? "Post published." : "Draft saved."];
+  const messages = [
+    post.published
+      ? "Post published."
+      : post.scheduled_at
+        ? `Scheduled for ${formatParis(post.scheduled_at)}.`
+        : intent === "unschedule" ? "Schedule cancelled, post is a draft." : "Draft saved.",
+  ];
 
-  if (post.published && sendEmail && !post.emailed_at) {
-    try {
-      const n = await sendPostToSubscribers(post);
-      await supabase.from("posts").update({ emailed_at: new Date().toISOString() }).eq("id", post.id);
-      messages.push(`Emailed ${n} subscriber(s).`);
-    } catch (e) {
-      console.error("email failed", e);
-      messages.push(`Email sending failed: ${(e as Error).message}`);
-    }
-  }
-
-  if (post.published && shareBluesky && !post.bluesky_posted_at) {
-    try {
-      await shareOnBluesky(post, accroche);
-      await supabase.from("posts").update({ bluesky_posted_at: new Date().toISOString() }).eq("id", post.id);
-      messages.push("Shared on Bluesky.");
-    } catch (e) {
-      console.error("bluesky failed", e);
-      messages.push(`Bluesky sharing failed: ${(e as Error).message}`);
-    }
+  if (post.published) {
+    messages.push(...(await announcePost(supabase, post, { email: sendEmail, bluesky: shareBluesky, accroche })));
   }
 
   updateTag(POSTS_TAG);

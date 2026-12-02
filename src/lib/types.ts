@@ -9,6 +9,10 @@ export type Post = {
   published_at: string | null;
   emailed_at: string | null;
   bluesky_posted_at: string | null;
+  scheduled_at: string | null;
+  schedule_email: boolean;
+  schedule_bluesky: boolean;
+  schedule_accroche: string | null;
   created_at: string;
   updated_at: string;
 };
