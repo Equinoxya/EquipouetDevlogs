@@ -57,6 +57,7 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
       await supabase.from("posts").update({ emailed_at: new Date().toISOString() }).eq("id", post.id);
       messages.push(`Emailed ${n} subscriber(s).`);
     } catch (e) {
+      console.error("email failed", e);
       messages.push(`Email sending failed: ${(e as Error).message}`);
     }
   }
@@ -67,14 +68,15 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
       await supabase.from("posts").update({ bluesky_posted_at: new Date().toISOString() }).eq("id", post.id);
       messages.push("Shared on Bluesky.");
     } catch (e) {
+      console.error("bluesky failed", e);
       messages.push(`Bluesky sharing failed: ${(e as Error).message}`);
     }
   }
 
   updateTag(POSTS_TAG);
 
-  if (!id) redirect(`/admin/${post.id}?msg=${encodeURIComponent(messages.join(" "))}`);
-  return { ok: true, messages };
+  // Redirect so the result message survives the form being remounted with fresh data.
+  redirect(`/admin/${post.id}?msg=${encodeURIComponent(messages.join(" "))}`);
 }
 
 export async function deletePost(formData: FormData) {
