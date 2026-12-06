@@ -138,3 +138,8 @@ create policy "admin modifie images" on storage.objects for update
 drop policy if exists "admin supprime images" on storage.objects;
 create policy "admin supprime images" on storage.objects for delete
   to authenticated using (bucket_id = 'images' and (select public.is_admin()));
+
+-- Type d'article : devlog (journal) ou guide ("Comment faire…")
+alter table public.posts add column if not exists kind text not null default 'devlog'
+  check (kind in ('devlog', 'guide'));
+create index if not exists posts_kind_idx on public.posts (kind, published, published_at desc);

@@ -7,7 +7,7 @@ import { Sidebar } from "@/components/Sidebar";
 export const metadata: Metadata = { title: "Devlog" };
 
 export default async function DevlogPage() {
-  const posts = await getPublishedPosts();
+  const posts = await getPublishedPosts(undefined, "devlog");
   return (
     <>
       <ProfileHeader active="/devlog" />

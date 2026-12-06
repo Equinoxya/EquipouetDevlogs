@@ -1,5 +1,8 @@
+export type PostKind = "devlog" | "guide";
+
 export type Post = {
   id: string;
+  kind: PostKind;
   slug: string;
   title: string;
   excerpt: string;

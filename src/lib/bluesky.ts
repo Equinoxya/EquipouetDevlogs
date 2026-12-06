@@ -1,6 +1,6 @@
 import "server-only";
 import { AtpAgent, RichText } from "@atproto/api";
-import { siteUrl } from "@/lib/posts";
+import { postPath, siteUrl } from "@/lib/posts";
 import type { Post } from "@/lib/types";
 
 // Posts the link on Bluesky with a link card.
@@ -12,8 +12,8 @@ export async function shareOnBluesky(post: Post, accroche?: string) {
   const agent = new AtpAgent({ service: "https://bsky.social" });
   await agent.login({ identifier, password });
 
-  const url = `${siteUrl()}/devlog/${post.slug}`;
-  const intro = (accroche?.trim() || `New devlog post: ${post.title}`).slice(0, 250);
+  const url = `${siteUrl()}${postPath(post)}`;
+  const intro = (accroche?.trim() || `${post.kind === "guide" ? "New guide" : "New devlog post"}: ${post.title}`).slice(0, 250);
   const rt = new RichText({ text: `${intro}\n\n${url}` });
   await rt.detectFacets(agent);
 
