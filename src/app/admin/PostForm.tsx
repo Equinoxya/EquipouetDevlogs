@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import { savePost, deletePost, type SaveState } from "./actions";
 import type { Post } from "@/lib/types";
-import { postPath } from "@/lib/paths";
+import { LEVELS, MOODS, postPath } from "@/lib/paths";
 import { ImageUpload } from "./ImageUpload";
 import { formatParis, isoToParisLocal } from "@/lib/paris-time";
 
@@ -43,6 +43,20 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
           </select>
         </label>
         <label className="block space-y-1">
+          <span className="font-bold">Mood <span className="text-muted">— devlogs only</span></span>
+          <select name="mood" defaultValue={post?.mood ?? ""} className={input}>
+            <option value="">—</option>
+            {Object.entries(MOODS).map(([v, m]) => <option key={v} value={v}>{m.label}</option>)}
+          </select>
+        </label>
+        <label className="block space-y-1">
+          <span className="font-bold">Level <span className="text-muted">— guides only</span></span>
+          <select name="level" defaultValue={post?.level ?? ""} className={input}>
+            <option value="">—</option>
+            {Object.entries(LEVELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </label>
+        <label className="block space-y-1">
           <span className="font-bold">Title</span>
           <input name="title" required defaultValue={post?.title} className={input} />
         </label>
@@ -61,7 +75,7 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
         <div className="flex flex-wrap items-center gap-3">
           <ImageUpload label="Upload cover" onUploaded={setCover} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {cover && <img src={cover} alt="" className="h-20 rounded object-cover" />}
+          {cover && <img src={cover} alt="" className="h-20 object-cover" />}
         </div>
         <label className="block space-y-1">
           <span className="font-bold">Content (Markdown)</span>

@@ -30,7 +30,7 @@ async function PostList() {
         {(posts as Post[] | null)?.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center gap-2 px-5 py-3">
             <Link href={`/admin/${p.id}`} className="flex-1 font-extrabold hover:underline">{p.title}</Link>{" "}
-            {p.kind === "guide" && <span className="rounded-full bg-accent/25 px-2 py-0.5 text-xs font-bold">Guide</span>}
+            {p.kind === "guide" && <span className="tag">Guide</span>}
             {p.emailed_at && <span title="Emailed">✉️</span>}
             {p.bluesky_posted_at && <span title="Shared on Bluesky">🦋</span>}{" "}
             <i className="text-sm text-muted">

@@ -26,6 +26,8 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
 
   const fields: Partial<Post> = {
     kind: formData.get("kind") === "guide" ? "guide" : "devlog",
+    level: formData.get("kind") === "guide" ? parseLevel(formData.get("level")) : null,
+    mood: formData.get("kind") === "guide" ? null : parseMood(formData.get("mood")),
     title,
     slug,
     excerpt: String(formData.get("excerpt") ?? "").trim(),
@@ -78,6 +80,14 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
 
   // Redirect so the result message survives the form being remounted with fresh data.
   redirect(`/admin/${post.id}?msg=${encodeURIComponent(messages.join(" "))}`);
+}
+
+function parseLevel(v: FormDataEntryValue | null): Post["level"] {
+  return v === "beginner" || v === "intermediate" || v === "advanced" ? v : null;
+}
+
+function parseMood(v: FormDataEntryValue | null): Post["mood"] {
+  return v === "building" || v === "shipped" || v === "stuck" || v === "inspired" || v === "reflecting" ? v : null;
 }
 
 function statusMessage(post: Post, intent: FormDataEntryValue | null) {

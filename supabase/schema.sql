@@ -143,3 +143,11 @@ create policy "admin supprime images" on storage.objects for delete
 alter table public.posts add column if not exists kind text not null default 'devlog'
   check (kind in ('devlog', 'guide'));
 create index if not exists posts_kind_idx on public.posts (kind, published, published_at desc);
+
+-- Niveau des guides (optionnel)
+alter table public.posts add column if not exists level text
+  check (level in ('beginner', 'intermediate', 'advanced'));
+
+-- Humeur des devlogs (optionnel), affichée sur la frise
+alter table public.posts add column if not exists mood text
+  check (mood in ('building', 'shipped', 'stuck', 'inspired', 'reflecting'));

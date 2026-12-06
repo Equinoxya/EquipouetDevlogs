@@ -10,26 +10,30 @@ const tabs = [
 
 export function ProfileHeader({ active }: { active: (typeof tabs)[number]["href"] }) {
   return (
-    <section className="bg-card border-b border-border">
+    <section className="relative border-b border-border">
       <div
-        className="h-40 bg-banner bg-cover bg-center sm:h-60"
-        style={site.banner ? { backgroundImage: `url(${site.banner})` } : undefined}
-      />
-      <div className="mx-auto max-w-5xl px-4 text-center">
-        <Avatar size={112} className="-mt-14 border-4 border-[var(--card)]" />
-        <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{site.name}</h1>
-        <p className="mx-auto mt-1 max-w-xl text-lg text-muted">{site.tagline}</p>
+        className="relative h-56 bg-banner bg-cover sm:h-80"
+        style={site.banner ? { backgroundImage: `url(${site.banner})`, backgroundPosition: "center 18%" } : undefined}
+      >
+        <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/20 to-[var(--background)]" />
+      </div>
+      <div className="relative mx-auto max-w-5xl px-4 text-center">
+        <Avatar size={112} className="-mt-16 border-2 border-[var(--gold)] shadow-[0_0_0_4px_var(--background),0_0_30px_rgb(200_162_90/0.25)]" />
+        <h1 className="mt-4 text-3xl font-bold uppercase tracking-[0.08em] text-[var(--gold-bright)] sm:text-5xl">{site.name}</h1>
+        <p className="mx-auto mt-2 max-w-xl text-lg italic text-muted">{site.tagline}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <a href="#subscribe" className="btn">Get posts by email</a>
         </div>
-        <nav className="mt-6 flex justify-center gap-8" aria-label="Sections">
+        <nav className="mt-8 flex justify-center gap-8 sm:gap-12" aria-label="Sections">
           {tabs.map((t) => (
             <Link
               key={t.href}
               href={t.href}
               aria-current={active === t.href ? "page" : undefined}
-              className={`border-b-[3px] pb-3 font-bold ${
-                active === t.href ? "border-accent text-foreground" : "border-transparent text-muted hover:text-foreground"
+              className={`font-display border-b-2 pb-3 text-sm font-bold uppercase tracking-[0.15em] ${
+                active === t.href
+                  ? "border-[var(--gold)] text-[var(--gold-bright)]"
+                  : "border-transparent text-muted hover:text-foreground"
               }`}
             >
               {t.label}

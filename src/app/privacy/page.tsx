@@ -8,7 +8,7 @@ export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <article className="card p-6 sm:p-10">
-        <h1 className="text-3xl font-black tracking-tight">Privacy policy</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Privacy policy</h1>
         <p className="mt-2 text-sm text-muted">Last updated: November 29, 2026</p>
 
         <div className="prose mt-8">

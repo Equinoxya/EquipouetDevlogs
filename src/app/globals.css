@@ -1,63 +1,113 @@
 @import "tailwindcss";
 
 /*
-  Direction : page de créatrice, façon Ko-fi / Patreon.
-  Palette "Cuivre et vert" : cuivre (cheveux) pour tout ce qui sert
-  à soutenir / s'abonner, vert profond (eyeliner) pour la bannière
-  et les liens, fond sable clair, cartes blanches.
+  Direction : ambiance Baldur's Gate 3.
+  Fond presque noir et chaud, texte parchemin, or patiné pour les
+  accents, cramoisi en touche. Angles droits, filets dorés, titres
+  en capitales à empattements (Cinzel).
 */
 :root {
-  --background: #f6f1ec;
-  --card: #ffffff;
-  --foreground: #1f2b29;
-  --muted: #6b6560;
-  --border: #eadfd5;
-  --accent: #b5582a;
-  --accent-hover: #9c4a22;
-  --on-accent: #ffffff;
-  --banner: #1f4d4a;
-  --link: #1f4d4a;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #121a19;
-    --card: #1a2524;
-    --foreground: #f1ebe4;
-    --muted: #a9b3b0;
-    --border: #2a3836;
-    --accent: #d9773f;
-    --accent-hover: #e58a55;
-    --on-accent: #1a1310;
-    --banner: #1f4d4a;
-    --link: #e9a47a;
-  }
+  color-scheme: dark;
+  --background: #0e0c0a;
+  --card: #18140f;
+  --card-2: #211b14;
+  --foreground: #ece2cc;
+  --muted: #a5998a;
+  --border: #3b3125;
+  --gold: #c8a25a;
+  --gold-bright: #e6c784;
+  --accent: #c8a25a;
+  --accent-hover: #e6c784;
+  --on-accent: #17110a;
+  --crimson: #8f2c25;
+  --banner: #1a120c;
+  --link: #e6c784;
+  --radius: 3px;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-card: var(--card);
+  --color-card-2: var(--card-2);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-accent: var(--accent);
+  --color-gold: var(--gold);
+  --color-crimson: var(--crimson);
   --color-on-accent: var(--on-accent);
   --color-banner: var(--banner);
-  --font-sans: var(--font-nunito);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image: radial-gradient(ellipse 80% 600px at 50% 0%, rgb(143 44 37 / 0.10), transparent 70%);
+  background-repeat: no-repeat;
   color: var(--foreground);
+  font-size: 1.05rem;
 }
 
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3, .font-display {
+  font-family: var(--font-display), serif;
+  letter-spacing: 0.02em;
+}
 
+::selection { background: rgb(200 162 90 / 0.35); }
+
+:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+/* Cadre doré discret, coins droits */
 .card {
-  background: var(--card);
+  position: relative;
+  background: linear-gradient(180deg, var(--card-2), var(--card) 140px);
   border: 1px solid var(--border);
-  border-radius: 1rem;
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 rgb(230 199 132 / 0.08), 0 10px 30px -15px rgb(0 0 0 / 0.8);
+}
+
+/* Petite étiquette (Guide, niveau, statut) */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid rgb(200 162 90 / 0.45);
+  background: rgb(200 162 90 / 0.08);
+  color: var(--gold-bright);
+  border-radius: 2px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Titre de section avec filet doré et losange */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-display), serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold-bright);
+}
+.section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(200 162 90 / 0.6), transparent);
+}
+.section-title::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--gold);
+  transform: rotate(45deg);
 }
 
 .btn {
@@ -65,50 +115,72 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--radius);
   padding: 0.6rem 1.25rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
-  background: var(--card);
+  letter-spacing: 0.04em;
+  background: var(--card-2);
   color: var(--foreground);
   border: 1px solid var(--border);
-  transition: background-color 120ms, transform 120ms;
+  transition: background-color 120ms, border-color 120ms, color 120ms;
 }
-.btn:hover { background: var(--background); }
-.btn:active { transform: scale(0.97); }
+.btn:hover { border-color: var(--gold); color: var(--gold-bright); }
 .btn:disabled { opacity: 0.5; pointer-events: none; }
-.btn-primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
-.btn-primary:hover { background: var(--accent-hover); }
-.btn-dark { background: var(--foreground); color: var(--card); border-color: transparent; }
-.btn-dark:hover { background: var(--foreground); opacity: 0.85; }
+.btn-primary {
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  color: var(--on-accent);
+  border-color: #8a6a32;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+.btn-primary:hover { background: var(--gold-bright); color: var(--on-accent); border-color: var(--gold-bright); }
+.btn-dark { background: var(--crimson); color: var(--foreground); border-color: #b4463d; }
+.btn-dark:hover { background: #a3352d; color: var(--foreground); border-color: #c95a50; }
 
 .field {
   width: 100%;
-  background: var(--card);
+  background: var(--background);
   color: var(--foreground);
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius);
   padding: 0.6rem 0.85rem;
 }
 .field::placeholder { color: var(--muted); }
-.field:focus { outline: none; border-color: var(--foreground); }
+.field:focus { outline: none; border-color: var(--gold); }
+
+/* Survol des cartes : léger zoom de l'image */
+.card-link img { transition: transform 400ms ease; }
+.card-link:hover img { transform: scale(1.04); }
+.card-link:hover { border-color: rgb(200 162 90 / 0.6); }
 
 @media (prefers-reduced-motion: reduce) {
   .btn { transition: none; }
-  .btn:active { transform: none; }
+  .card-link img { transition: none; }
+  .card-link:hover img { transform: none; }
 }
 
 /* Contenu Markdown des posts */
 .prose { font-size: 1.075rem; line-height: 1.75; }
 .prose > * + * { margin-top: 1.1em; }
-.prose h2 { font-size: 1.5rem; font-weight: 800; margin-top: 1.8em; line-height: 1.25; }
-.prose h3 { font-size: 1.2rem; font-weight: 800; margin-top: 1.5em; }
-.prose a { color: var(--link); font-weight: 700; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.prose h2 { font-size: 1.5rem; font-weight: 700; margin-top: 1.8em; line-height: 1.25; color: var(--gold-bright); scroll-margin-top: 5rem; padding-bottom: 0.3em; border-bottom: 1px solid var(--border); }
+.prose h3 { font-size: 1.2rem; font-weight: 700; margin-top: 1.5em; scroll-margin-top: 5rem; }
+.prose a { color: var(--link); font-weight: 700; text-decoration: underline; text-decoration-color: rgb(200 162 90 / 0.5); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .prose strong { font-weight: 800; }
 .prose ul { list-style: disc; padding-left: 1.5em; }
 .prose ol { list-style: decimal; padding-left: 1.5em; }
-.prose img, .prose video { max-width: 100%; border-radius: 0.75rem; }
-.prose blockquote { border-left: 4px solid var(--accent); padding-left: 1em; color: var(--muted); }
-.prose code { font-family: var(--font-mono); font-size: 0.88em; background: var(--background); padding: 0.1em 0.35em; border-radius: 0.35rem; }
-.prose pre { background: #1d1e24; color: #f1f1f3; padding: 1em 1.2em; border-radius: 0.75rem; overflow-x: auto; font-size: 0.9rem; }
-.prose pre code { background: none; padding: 0; }
+.prose img, .prose video { max-width: 100%; border-radius: var(--radius); border: 1px solid var(--border); }
+.prose blockquote { border-left: 3px solid var(--gold); padding-left: 1em; color: var(--muted); }
+.prose code { font-family: var(--font-mono); font-size: 0.88em; background: var(--background); border: 1px solid var(--border); padding: 0.1em 0.35em; border-radius: 2px; }
+.prose pre { background: #0a0908; color: #ece2cc; border: 1px solid var(--border); padding: 1em 1.2em; border-radius: var(--radius); overflow-x: auto; font-size: 0.9rem; }
+.prose pre code { background: none; border: 0; padding: 0; }
+
+/* Encadrés : > [!TIP] / > [!WARNING] / > [!NOTE] */
+.prose .callout { border: 1px solid; border-left-width: 3px; border-radius: var(--radius); padding: 0.9em 1.1em; color: var(--foreground); }
+.prose .callout > * + * { margin-top: 0.6em; }
+.prose .callout-title { font-family: var(--font-display), serif; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.prose .callout-tip { border-color: rgb(200 162 90 / 0.5); background: rgb(200 162 90 / 0.07); }
+.prose .callout-tip .callout-title { color: var(--gold-bright); }
+.prose .callout-warning { border-color: rgb(196 72 60 / 0.6); background: rgb(143 44 37 / 0.15); }
+.prose .callout-warning .callout-title { color: #e98a80; }
+.prose .callout-note { border-color: rgb(120 150 170 / 0.5); background: rgb(120 150 170 / 0.08); }
+.prose .callout-note .callout-title { color: #a9c3d4; }

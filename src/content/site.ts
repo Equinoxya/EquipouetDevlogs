@@ -7,7 +7,7 @@ export const site = {
   contact: "equipouet.dev@gmail.com",
   // Images (URL or file in /public). Leave undefined to use the default banner and initial.
   avatar: "/avatar.jpg" as string | undefined,
-  banner: undefined as string | undefined,
+  banner: "/banner.jpg" as string | undefined,
   links: [
     { label: "Bluesky", href: "https://bsky.app/profile/equipouet.bsky.social" },
     { label: "TikTok", href: "https://www.tiktok.com/@equipouet" },

@@ -13,7 +13,7 @@ const messages: Record<string, string> = {
 export default function SubscribePage({ searchParams }: PageProps<"/subscribe">) {
   return (
     <div className="card mx-auto mt-12 max-w-lg space-y-4 p-8 text-center">
-      <h1 className="text-3xl font-black">Subscription</h1>
+      <h1 className="text-3xl font-bold">Subscription</h1>
       <Suspense>
         <Status searchParams={searchParams} />
       </Suspense>
