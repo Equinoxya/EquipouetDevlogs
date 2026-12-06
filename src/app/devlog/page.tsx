@@ -11,9 +11,9 @@ export default async function DevlogPage() {
   return (
     <>
       <ProfileHeader active="/devlog" />
-      <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 lg:grid-cols-[1fr_320px]">
-        <section className="space-y-4">
-          <h2 className="text-xl font-extrabold">All posts <span className="text-muted">({posts.length})</span></h2>
+      <div className="mx-auto grid max-w-5xl gap-6 px-4 py-10 lg:grid-cols-[1fr_320px]">
+        <section className="space-y-5">
+          <h2 className="section-title">Devlog <span className="text-muted">({posts.length})</span></h2>
           {posts.length ? (
             posts.map((p) => <PostCard key={p.id} post={p} />)
           ) : (

@@ -3,8 +3,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { PostKind } from "@/lib/types";
 import { notFound } from "next/navigation";
-import { marked } from "marked";
-import { formatDate, getPublishedPost, sectionPath } from "@/lib/posts";
+import { renderMarkdown, type TocItem } from "@/lib/markdown";
+import { PostMeta } from "@/components/PostCard";
+import { getPublishedPost, sectionPath } from "@/lib/posts";
 import { site } from "@/content/site";
 import { Avatar } from "@/components/Avatar";
 import { SupportCard } from "@/components/Sidebar";
@@ -40,7 +41,8 @@ async function PostContent({ params, kind }: { params: Promise<{ slug: string }>
   if (!post) notFound();
 
   // Content is written only by the admin, so the generated HTML is trusted.
-  const html = await marked.parse(post.content);
+  const { html, toc } = renderMarkdown(post.content);
+  const showToc = toc.length >= 2;
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 lg:grid-cols-[1fr_320px]">
@@ -48,29 +50,53 @@ async function PostContent({ params, kind }: { params: Promise<{ slug: string }>
       <article className="card overflow-hidden">
         {post.cover_url && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={post.cover_url} alt="" className="aspect-[16/9] w-full object-cover" />
+          <img src={post.cover_url} alt="" className="aspect-[16/9] w-full border-b border-border object-cover" />
         )}
         <div className="p-6 sm:p-10">
-          <Link href={sectionPath(kind)} className="text-sm font-bold text-muted hover:text-foreground">
-            {kind === "guide" ? "Back to the guides" : "Back to the devlog"}
+          <Link href={sectionPath(kind)} className="text-sm font-bold uppercase tracking-[0.12em] text-muted hover:text-[var(--gold-bright)]">
+            ← {kind === "guide" ? "Back to the guides" : "Back to the devlog"}
           </Link>
-          <h1 className="mt-4 text-3xl font-black leading-tight tracking-tight sm:text-4xl">{post.title}</h1>
+          <h1 className="mt-5 text-3xl font-bold leading-tight text-[var(--gold-bright)] sm:text-[2.6rem]">{post.title}</h1>
           <div className="mt-4 flex items-center gap-3">
-            <Avatar size={40} />
-            <div className="leading-tight">
-              <p className="font-extrabold">{site.name}</p>
-              <time className="text-sm text-muted">{formatDate(post.published_at)}</time>
+            <Avatar size={40} className="border border-[var(--gold)]" />
+            <div className="space-y-1 leading-tight">
+              <p className="font-bold">{site.name}</p>
+              <PostMeta post={post} />
             </div>
           </div>
+          {showToc && (
+            <details className="mt-8 border border-border bg-[var(--background)] p-4 lg:hidden">
+              <summary className="font-display cursor-pointer text-sm font-bold uppercase tracking-[0.12em] text-[var(--gold-bright)]">Contents</summary>
+              <TocList toc={toc} />
+            </details>
+          )}
           <div className="prose mt-8 max-w-[40rem]" dangerouslySetInnerHTML={{ __html: html }} />
         </div>
       </article>
       <Comments postId={post.id} />
       </div>
       <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+        {showToc && (
+          <nav aria-label="Contents" className="card hidden p-5 lg:block">
+            <h2 className="section-title">Contents</h2>
+            <TocList toc={toc} />
+          </nav>
+        )}
         <SupportCard />
         <SubscribeForm />
       </aside>
     </div>
+  );
+}
+
+function TocList({ toc }: { toc: TocItem[] }) {
+  return (
+    <ol className="mt-3 space-y-1.5 text-[0.95rem]">
+      {toc.map((t) => (
+        <li key={t.id} className={t.depth === 3 ? "pl-4 text-sm" : ""}>
+          <a href={`#${t.id}`} className="text-muted hover:text-[var(--gold-bright)]">{t.text}</a>
+        </li>
+      ))}
+    </ol>
   );
 }

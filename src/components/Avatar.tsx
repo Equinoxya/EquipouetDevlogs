@@ -10,7 +10,7 @@ export function Avatar({ size, className = "" }: { size: number; className?: str
     <span
       aria-hidden
       style={{ ...style, fontSize: size * 0.45 }}
-      className={`inline-flex items-center justify-center rounded-full bg-accent font-black text-on-accent ${className}`}
+      className={`inline-flex items-center justify-center rounded-full bg-accent font-display font-bold text-on-accent ${className}`}
     >
       {site.name.charAt(0)}
     </span>

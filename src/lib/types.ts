@@ -1,8 +1,10 @@
 export type PostKind = "devlog" | "guide";
+export type PostLevel = "beginner" | "intermediate" | "advanced";
 
 export type Post = {
   id: string;
   kind: PostKind;
+  level: PostLevel | null;
   slug: string;
   title: string;
   excerpt: string;

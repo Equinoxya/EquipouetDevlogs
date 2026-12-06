@@ -17,7 +17,7 @@ export function CommentForm({ postId }: Readonly<{ postId: string }>) {
   };
 
   if (state.ok) {
-    return <p className="rounded-xl bg-accent/15 px-4 py-3 font-semibold">{state.message}</p>;
+    return <p className="border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-4 py-3 font-semibold">{state.message}</p>;
   }
 
   return (
@@ -32,7 +32,7 @@ export function CommentForm({ postId }: Readonly<{ postId: string }>) {
         <span className="text-sm font-bold">Comment</span>
         <textarea name="body" required maxLength={2000} rows={4} className="field mt-1" />
       </label>
-      {state.message && <p className="text-sm font-semibold text-red-600">{state.message}</p>}
+      {state.message && <p className="text-sm font-semibold text-red-400">{state.message}</p>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <button type="submit" disabled={pending} className="btn btn-primary">
           {pending ? "Sending…" : "Post comment"}

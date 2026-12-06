@@ -1,6 +1,6 @@
 import "server-only";
 import { Resend } from "resend";
-import { marked } from "marked";
+import { renderMarkdown } from "@/lib/markdown";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { postPath, siteUrl } from "@/lib/posts";
 import type { Post } from "@/lib/types";
@@ -79,7 +79,7 @@ export async function sendPostToSubscribers(post: Post) {
   if (!abonnes?.length) return 0;
 
   const postUrl = `${siteUrl()}${postPath(post)}`;
-  const html = await marked.parse(post.content);
+  const { html } = renderMarkdown(post.content);
   const client = resend();
 
   for (let i = 0; i < abonnes.length; i += 100) {
