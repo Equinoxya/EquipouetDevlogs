@@ -1,14 +1,25 @@
 import Link from "next/link";
 import { formatDate, postPath } from "@/lib/posts";
-import { LEVELS } from "@/lib/paths";
+import { LEVELS, MOODS } from "@/lib/paths";
 import { readingTime } from "@/lib/markdown";
 import type { Post } from "@/lib/types";
+
+export function MoodTag({ mood }: { mood: NonNullable<Post["mood"]> }) {
+  const m = MOODS[mood];
+  return (
+    <span className="tag" style={{ color: m.color, borderColor: `${m.color}66`, background: `${m.color}14` }}>
+      <span aria-hidden className="size-1.5 rotate-45" style={{ background: m.color }} />
+      {m.label}
+    </span>
+  );
+}
 
 export function PostMeta({ post }: { post: Post }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted">
       {post.kind === "guide" && <span className="tag">Guide</span>}
       {post.level && <span className="tag">{LEVELS[post.level]}</span>}
+      {post.mood && <MoodTag mood={post.mood} />}
       <time>{formatDate(post.published_at)}</time>
       <span aria-hidden>·</span>
       <span>{readingTime(post.content)} min read</span>

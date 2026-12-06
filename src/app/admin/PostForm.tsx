@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import { savePost, deletePost, type SaveState } from "./actions";
 import type { Post } from "@/lib/types";
-import { LEVELS, postPath } from "@/lib/paths";
+import { LEVELS, MOODS, postPath } from "@/lib/paths";
 import { ImageUpload } from "./ImageUpload";
 import { formatParis, isoToParisLocal } from "@/lib/paris-time";
 
@@ -40,6 +40,13 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
           <select name="kind" defaultValue={post?.kind ?? "devlog"} className={input}>
             <option value="devlog">Devlog</option>
             <option value="guide">Guide (how to…)</option>
+          </select>
+        </label>
+        <label className="block space-y-1">
+          <span className="font-bold">Mood <span className="text-muted">— devlogs only</span></span>
+          <select name="mood" defaultValue={post?.mood ?? ""} className={input}>
+            <option value="">—</option>
+            {Object.entries(MOODS).map(([v, m]) => <option key={v} value={v}>{m.label}</option>)}
           </select>
         </label>
         <label className="block space-y-1">
