@@ -10,13 +10,11 @@ const monthLabel = (iso: string | null) =>
 
 // Devlog posts as a vertical timeline, grouped by month.
 export function Timeline({ posts }: { posts: Post[] }) {
-  let lastMonth = "";
   return (
     <ol className="relative ml-2 border-l border-[var(--gold)]/30 pl-6 sm:ml-3 sm:pl-8">
-      {posts.map((p) => {
+      {posts.map((p, i) => {
         const month = monthLabel(p.published_at);
-        const showMonth = month !== lastMonth;
-        lastMonth = month;
+        const showMonth = i === 0 || month !== monthLabel(posts[i - 1].published_at);
         const color = p.mood ? MOODS[p.mood].color : "var(--gold)";
         return (
           <li key={p.id} className="relative pb-8 last:pb-0">
