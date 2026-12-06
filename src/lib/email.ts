@@ -2,7 +2,7 @@ import "server-only";
 import { Resend } from "resend";
 import { marked } from "marked";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { siteUrl } from "@/lib/posts";
+import { postPath, siteUrl } from "@/lib/posts";
 import type { Post } from "@/lib/types";
 
 function resend() {
@@ -78,7 +78,7 @@ export async function sendPostToSubscribers(post: Post) {
   if (error) throw new Error(error.message);
   if (!abonnes?.length) return 0;
 
-  const postUrl = `${siteUrl()}/devlog/${post.slug}`;
+  const postUrl = `${siteUrl()}${postPath(post)}`;
   const html = await marked.parse(post.content);
   const client = resend();
 

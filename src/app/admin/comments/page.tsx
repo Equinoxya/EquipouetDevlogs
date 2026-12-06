@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth";
-import { formatDate } from "@/lib/posts";
+import { formatDate, postPath } from "@/lib/posts";
+import type { PostKind } from "@/lib/types";
 import type { Comment } from "@/lib/comments";
 import { approveComment, deleteComment } from "../actions";
 
-type Row = Comment & { posts: { title: string; slug: string } | null };
+type Row = Comment & { posts: { title: string; slug: string; kind: PostKind } | null };
 
 export default function AdminCommentsPage() {
   return (
@@ -19,7 +20,7 @@ async function CommentList() {
   const { supabase } = await requireAdmin();
   const { data } = await supabase
     .from("comments")
-    .select("id, post_id, author_name, body, approved, created_at, posts(title, slug)")
+    .select("id, post_id, author_name, body, approved, created_at, posts(title, slug, kind)")
     .order("created_at", { ascending: false })
     .limit(200);
   const rows = (data ?? []) as unknown as Row[];
@@ -61,7 +62,7 @@ function CommentRow({ c }: Readonly<{ c: Row }>) {
         <span className="text-muted">{formatDate(c.created_at)}</span>
         {c.posts && (
           <span className="text-muted">
-            on <Link href={`/devlog/${c.posts.slug}`} className="font-bold hover:underline">{c.posts.title}</Link>
+            on <Link href={postPath(c.posts)} className="font-bold hover:underline">{c.posts.title}</Link>
           </span>
         )}
       </p>

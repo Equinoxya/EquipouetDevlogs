@@ -1,4 +1,4 @@
-import { getPublishedPosts, siteUrl } from "@/lib/posts";
+import { getPublishedPosts, postPath, siteUrl } from "@/lib/posts";
 import { site } from "@/content/site";
 
 const esc = (s: string) =>
@@ -11,8 +11,8 @@ export async function GET() {
     .map(
       (p) => `<item>
   <title>${esc(p.title)}</title>
-  <link>${base}/devlog/${p.slug}</link>
-  <guid>${base}/devlog/${p.slug}</guid>
+  <link>${base}${postPath(p)}</link>
+  <guid>${base}${postPath(p)}</guid>
   <pubDate>${new Date(p.published_at ?? p.created_at).toUTCString()}</pubDate>
   <description>${esc(p.excerpt)}</description>
 </item>`,

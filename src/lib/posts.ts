@@ -1,12 +1,13 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
-import type { Post } from "@/lib/types";
+import type { Post, PostKind } from "@/lib/types";
 
 export { slugify } from "@/lib/slugify";
+export { postPath, sectionPath } from "@/lib/paths";
 
 export const POSTS_TAG = "posts";
 
-export async function getPublishedPosts(limit?: number): Promise<Post[]> {
+export async function getPublishedPosts(limit?: number, kind?: PostKind): Promise<Post[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(POSTS_TAG);
@@ -17,6 +18,7 @@ export async function getPublishedPosts(limit?: number): Promise<Post[]> {
     .select("*")
     .eq("published", true)
     .order("published_at", { ascending: false });
+  if (kind) query = query.eq("kind", kind);
   if (limit) query = query.limit(limit);
   const { data, error } = await query;
   if (error) {
@@ -26,7 +28,7 @@ export async function getPublishedPosts(limit?: number): Promise<Post[]> {
   return data as Post[];
 }
 
-export async function getPublishedPost(slug: string): Promise<Post | null> {
+export async function getPublishedPost(slug: string, kind?: PostKind): Promise<Post | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(POSTS_TAG);
@@ -37,6 +39,7 @@ export async function getPublishedPost(slug: string): Promise<Post | null> {
     .select("*")
     .eq("slug", slug)
     .eq("published", true)
+    .eq("kind", kind ?? "devlog")
     .maybeSingle();
   return (data as Post) ?? null;
 }

@@ -27,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               {site.name}
             </Link>
             <Link href="/devlog" className="ml-auto hidden font-bold text-muted hover:text-foreground sm:block">Devlog</Link>
+            <Link href="/guides" className="hidden font-bold text-muted hover:text-foreground sm:block">Guides</Link>
             <a href="/rss.xml" className="hidden font-bold text-muted hover:text-foreground sm:block">RSS</a>
             <KofiButton label="Support" className="ml-auto !px-4 !py-2 text-sm sm:ml-0" />
           </nav>

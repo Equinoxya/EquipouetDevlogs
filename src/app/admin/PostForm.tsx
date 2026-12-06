@@ -3,6 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import { savePost, deletePost, type SaveState } from "./actions";
 import type { Post } from "@/lib/types";
+import { postPath } from "@/lib/paths";
 import { ImageUpload } from "./ImageUpload";
 import { formatParis, isoToParisLocal } from "@/lib/paris-time";
 
@@ -34,6 +35,13 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
       }}>
         {post && <input type="hidden" name="id" value={post.id} />}
 
+        <label className="block space-y-1">
+          <span className="font-bold">Type</span>
+          <select name="kind" defaultValue={post?.kind ?? "devlog"} className={input}>
+            <option value="devlog">Devlog</option>
+            <option value="guide">Guide (how to…)</option>
+          </select>
+        </label>
         <label className="block space-y-1">
           <span className="font-bold">Title</span>
           <input name="title" required defaultValue={post?.title} className={input} />
@@ -122,7 +130,7 @@ export function PostForm({ post, initialMessage }: { post?: Post; initialMessage
             </>
           )}
           {post?.published && (
-            <a href={`/devlog/${post.slug}`} target="_blank" className="self-center text-sm underline">View post</a>
+            <a href={postPath(post)} target="_blank" className="self-center text-sm underline">View post</a>
           )}
         </div>
 

@@ -5,9 +5,10 @@ import { Avatar } from "./Avatar";
 const tabs = [
   { href: "/", label: "Home" },
   { href: "/devlog", label: "Devlog" },
+  { href: "/guides", label: "Guides" },
 ] as const;
 
-export function ProfileHeader({ active }: { active: "/" | "/devlog" }) {
+export function ProfileHeader({ active }: { active: (typeof tabs)[number]["href"] }) {
   return (
     <section className="bg-card border-b border-border">
       <div

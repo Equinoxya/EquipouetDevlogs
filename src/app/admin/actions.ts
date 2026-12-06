@@ -25,6 +25,7 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
   if (!title || !slug) return { messages: ["A title is required."] };
 
   const fields: Partial<Post> = {
+    kind: formData.get("kind") === "guide" ? "guide" : "devlog",
     title,
     slug,
     excerpt: String(formData.get("excerpt") ?? "").trim(),
