@@ -116,6 +116,10 @@ grant select on public.comments to anon;
 grant select, update, delete on public.comments to authenticated;
 grant all on public.comments to service_role;
 
+-- Réponse de l'admin à un commentaire (affichée sous le commentaire)
+alter table public.comments add column if not exists reply text check (char_length(reply) <= 2000);
+alter table public.comments add column if not exists replied_at timestamptz;
+
 -- Posts programmés : publiés automatiquement par /api/cron/publish-scheduled
 alter table public.posts add column if not exists scheduled_at timestamptz;
 alter table public.posts add column if not exists schedule_email boolean not null default false;

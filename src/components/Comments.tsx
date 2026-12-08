@@ -1,5 +1,6 @@
 import { getApprovedComments } from "@/lib/comments";
 import { formatDate } from "@/lib/posts";
+import { site } from "@/content/site";
 import { CommentForm } from "./CommentForm";
 
 export async function Comments({ postId }: Readonly<{ postId: string }>) {
@@ -20,6 +21,16 @@ export async function Comments({ postId }: Readonly<{ postId: string }>) {
               </p>
               {/* Plain text: React escapes it, line breaks are kept */}
               <p className="mt-1 whitespace-pre-line break-words">{c.body}</p>
+              {c.reply && (
+                <div className="mt-3 ml-4 border-l-2 border-[var(--gold)] pl-4">
+                  <p className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-bold text-[var(--gold-bright)]">{site.name}</span>
+                    <span className="text-xs font-bold uppercase text-muted">Author</span>
+                    {c.replied_at && <time className="text-sm text-muted">{formatDate(c.replied_at)}</time>}
+                  </p>
+                  <p className="mt-1 whitespace-pre-line break-words">{c.reply}</p>
+                </div>
+              )}
             </li>
           ))}
         </ul>

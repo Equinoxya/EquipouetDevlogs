@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 import { formatDate, postPath } from "@/lib/posts";
 import type { PostKind } from "@/lib/types";
 import type { Comment } from "@/lib/comments";
-import { approveComment, deleteComment } from "../actions";
+import { approveComment, deleteComment, replyComment } from "../actions";
 
 type Row = Comment & { posts: { title: string; slug: string; kind: PostKind } | null };
 
@@ -20,7 +20,7 @@ async function CommentList() {
   const { supabase } = await requireAdmin();
   const { data } = await supabase
     .from("comments")
-    .select("id, post_id, author_name, body, approved, created_at, posts(title, slug, kind)")
+    .select("id, post_id, author_name, body, approved, created_at, reply, replied_at, posts(title, slug, kind)")
     .order("created_at", { ascending: false })
     .limit(200);
   const rows = (data ?? []) as unknown as Row[];
@@ -79,6 +79,17 @@ function CommentRow({ c }: Readonly<{ c: Row }>) {
           <button type="submit" className="btn !px-4 !py-1.5 text-sm text-red-600">Delete</button>
         </form>
       </div>
+      <form action={replyComment} className="mt-4 space-y-2 border-t border-border pt-4">
+        <input type="hidden" name="id" value={c.id} />
+        <label className="block">
+          <span className="text-sm font-bold">Your reply{c.replied_at && <span className="font-normal text-muted"> · {formatDate(c.replied_at)}</span>}</span>
+          <textarea name="reply" defaultValue={c.reply ?? ""} maxLength={2000} rows={2} className="field mt-1" />
+        </label>
+        <button type="submit" className="btn !px-4 !py-1.5 text-sm">
+          {c.reply ? "Update reply" : c.approved ? "Reply" : "Approve & reply"}
+        </button>
+        <p className="text-xs text-muted">Leave empty and save to remove the reply.</p>
+      </form>
     </article>
   );
 }
