@@ -115,6 +115,18 @@ export async function approveComment(formData: FormData) {
   updateTag(COMMENTS_TAG);
 }
 
+export async function replyComment(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const raw = formData.get("reply");
+  const reply = typeof raw === "string" ? raw.trim().slice(0, 2000) : "";
+  // Empty reply removes it. Replying also publishes a pending comment.
+  await supabase
+    .from("comments")
+    .update(reply ? { reply, replied_at: new Date().toISOString(), approved: true } : { reply: null, replied_at: null })
+    .eq("id", idField(formData));
+  updateTag(COMMENTS_TAG);
+}
+
 export async function deleteComment(formData: FormData) {
   const { supabase } = await requireAdmin();
   await supabase.from("comments").delete().eq("id", idField(formData));
