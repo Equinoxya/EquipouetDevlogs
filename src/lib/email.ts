@@ -62,7 +62,7 @@ export async function sendCommentsDigest(to: string, comments: PendingComment[])
     html: layout(
       `<h1 style="font-size:20px">${n} new comment${n > 1 ? "s" : ""}</h1>
        <ul style="padding-left:18px">${items}</ul>${more}
-       <p><a href="${siteUrl()}/admin/comments" style="display:inline-block;background:#18181b;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">Manage comments</a></p>`,
+       <p><a href="${siteUrl()}/equipouet/comments" style="display:inline-block;background:#18181b;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">Manage comments</a></p>`,
     ),
   });
   if (error) throw new Error(error.message);

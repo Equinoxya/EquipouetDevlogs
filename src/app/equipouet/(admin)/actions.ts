@@ -79,7 +79,7 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
   updateTag(POSTS_TAG);
 
   // Redirect so the result message survives the form being remounted with fresh data.
-  redirect(`/admin/${post.id}?msg=${encodeURIComponent(messages.join(" "))}`);
+  redirect(`/equipouet/${post.id}?msg=${encodeURIComponent(messages.join(" "))}`);
 }
 
 function parseLevel(v: FormDataEntryValue | null): Post["level"] {
@@ -101,7 +101,7 @@ export async function deletePost(formData: FormData) {
   const { supabase } = await requireAdmin();
   await supabase.from("posts").delete().eq("id", String(formData.get("id")));
   updateTag(POSTS_TAG);
-  redirect("/admin");
+  redirect("/equipouet");
 }
 
 const idField = (formData: FormData) => {

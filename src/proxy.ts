@@ -30,9 +30,11 @@ export async function proxy(request: NextRequest) {
   // Refreshes the token if needed. Don't put anything between createServerClient and this call.
   const { data } = await supabase.auth.getClaims();
 
-  if (request.nextUrl.pathname.startsWith("/admin") && !data?.claims) {
+  const { pathname } = request.nextUrl;
+  const isAdminArea = pathname === "/equipouet" || pathname.startsWith("/equipouet/");
+  if (isAdminArea && pathname !== "/equipouet/login" && !data?.claims) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = "/equipouet/login";
     return NextResponse.redirect(url);
   }
 
@@ -40,5 +42,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/login"],
+  matcher: ["/equipouet", "/equipouet/:path*"],
 };

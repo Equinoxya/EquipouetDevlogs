@@ -8,10 +8,10 @@ Next.js 16 + Supabase + Resend + Bluesky, déployable sur Vercel.
 |---|---|
 | Accueil (toi + projets) | `src/app/page.tsx`, contenu dans `src/content/site.ts` |
 | Devlog : liste + page par post (Markdown) | `src/app/devlog/` |
-| Admin protégé (Supabase Auth) | `/login`, `/admin`, `src/proxy.ts`, `src/lib/auth.ts` |
+| Admin protégé (Supabase Auth) | `/login`, `/equipouet`, `src/proxy.ts`, `src/lib/auth.ts` |
 | Bouton Ko-fi | `src/components/KofiButton.tsx` (variable `NEXT_PUBLIC_KOFI_ID`) |
 | Abonnés : formulaire, double opt-in, désabonnement en un clic | `src/components/SubscribeForm.tsx`, `src/app/abonnement/` |
-| Case « envoyer par mail » à la publication (Resend) | `src/app/admin/actions.ts`, `src/lib/email.ts` |
+| Case « envoyer par mail » à la publication (Resend) | `src/app/equipouet/(admin)/actions.ts`, `src/lib/email.ts` |
 | Partage auto sur Bluesky (avec carte de lien) | `src/lib/bluesky.ts` |
 | Flux RSS (bonus) | `/rss.xml` |
 
@@ -29,7 +29,7 @@ Pas encore fait : Instagram (story à image générée), Ollama pour les accroch
 4. **Resend** : vérifie ton domaine d'envoi, crée une clé API.
 5. **Bluesky** : *Paramètres > Confidentialité et sécurité > Mots de passe d'application*.
 6. Copie `.env.example` en `.env.local` et remplis-le.
-7. `npm run dev` → http://localhost:3000, admin sur http://localhost:3000/login.
+7. `npm run dev` → http://localhost:3000, admin sur http://localhost:3000/equipouet/login.
 
 ## Déploiement Vercel
 

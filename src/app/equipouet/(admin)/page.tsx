@@ -29,7 +29,7 @@ async function PostList() {
       <ul className="card divide-y divide-border">
         {(posts as Post[] | null)?.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center gap-2 px-5 py-3">
-            <Link href={`/admin/${p.id}`} className="flex-1 font-extrabold hover:underline">{p.title}</Link>{" "}
+            <Link href={`/equipouet/${p.id}`} className="flex-1 font-extrabold hover:underline">{p.title}</Link>{" "}
             {p.kind === "guide" && <span className="tag">Guide</span>}
             {p.emailed_at && <span title="Emailed">✉️</span>}
             {p.bluesky_posted_at && <span title="Shared on Bluesky">🦋</span>}{" "}
@@ -38,7 +38,7 @@ async function PostList() {
             </i>
           </li>
         ))}
-        {!posts?.length && <li className="px-5 py-6 text-muted">No posts yet. <Link href="/admin/new">Write the first one</Link></li>}
+        {!posts?.length && <li className="px-5 py-6 text-muted">No posts yet. <Link href="/equipouet/new">Write the first one</Link></li>}
       </ul>
     </div>
   );

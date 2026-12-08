@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 import { PostForm } from "../PostForm";
 import type { Post } from "@/lib/types";
 
-export default function EditPostPage({ params, searchParams }: PageProps<"/admin/[id]">) {
+export default function EditPostPage({ params, searchParams }: PageProps<"/equipouet/[id]">) {
   return (
     <Suspense fallback={<p>Loading…</p>}>
       <Editor params={params} searchParams={searchParams} />
