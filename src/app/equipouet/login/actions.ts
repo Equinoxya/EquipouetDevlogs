@@ -10,5 +10,5 @@ export async function login(_prev: string | null, formData: FormData): Promise<s
     password: String(formData.get("password") ?? ""),
   });
   if (error) return "Invalid email or password.";
-  redirect("/admin");
+  redirect("/equipouet");
 }
