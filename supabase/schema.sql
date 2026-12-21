@@ -155,3 +155,17 @@ alter table public.posts add column if not exists level text
 -- Humeur des devlogs (optionnel), affichée sur la frise
 alter table public.posts add column if not exists mood text
   check (mood in ('building', 'shipped', 'stuck', 'inspired', 'reflecting'));
+
+-- Likes : un identifiant aléatoire par navigateur ET par post (aucun lien possible entre deux likes)
+create table if not exists public.likes (
+  id uuid primary key,
+  post_id uuid not null references public.posts(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index if not exists likes_post_idx on public.likes (post_id);
+create index if not exists likes_created_idx on public.likes (created_at);
+alter table public.likes enable row level security;
+
+-- Aucune policy : lecture et écriture passent par le serveur (clé secrète).
+revoke all on public.likes from anon, authenticated;
+grant all on public.likes to service_role;

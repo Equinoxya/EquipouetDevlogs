@@ -2,7 +2,7 @@
 
 Le carnet de bord de **Gortash Romance**, un mod Baldur's Gate 3 qui fait d'Enver Gortash une vraie option de romance.
 
-On y suit l'avancée du mod : l'écriture, le script, les bugs et les petites victoires. Chaque article peut être envoyé par mail aux abonnés et partagé sur Bluesky. Le site propose aussi des guides, des commentaires, un flux RSS et un bouton Ko-fi.
+On y suit l'avancée du mod : l'écriture, le script, les bugs et les petites victoires. Chaque article peut être envoyé par mail aux abonnés et partagé sur Bluesky. Le site propose aussi des guides, des commentaires, des likes, un bouton de partage, un flux RSS et un bouton Ko-fi.
 
 ## Articles publiés
 
