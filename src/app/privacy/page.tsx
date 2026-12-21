@@ -9,7 +9,7 @@ export default function PrivacyPage() {
     <div className="mx-auto max-w-3xl px-4 py-10">
       <article className="card p-6 sm:p-10">
         <h1 className="text-3xl font-bold tracking-tight">Privacy policy</h1>
-        <p className="mt-2 text-sm text-muted">Last updated: November 29, 2026</p>
+        <p className="mt-2 text-sm text-muted">Last updated: December 21, 2026</p>
 
         <div className="prose mt-8">
           <p>
@@ -34,6 +34,11 @@ export default function PrivacyPage() {
             and message are published right away (the site owner can remove a comment at any time).
           </p>
           <p>
+            <strong>If you like a post</strong>, the site stores a random identifier, the post and the
+            date. Your browser keeps the same identifier so you can remove your like. A new one is created
+            for each post, so your likes can&apos;t be linked together or to you.
+          </p>
+          <p>
             <strong>If you just read the site</strong>, nothing is stored about you. There are no
             analytics, no ads and no tracking cookies.
           </p>
@@ -53,6 +58,7 @@ export default function PrivacyPage() {
             <li>Confirmed subscriptions: until you unsubscribe.</li>
             <li>Subscriptions never confirmed: deleted automatically after 7 days.</li>
             <li>Comments: as long as the post is online, or until you ask for them to be removed.</li>
+            <li>Likes: as long as the post is online, or until you remove them.</li>
           </ul>
 
           <h2>Who processes it</h2>
@@ -71,6 +77,10 @@ export default function PrivacyPage() {
           <p>
             The only cookies are the ones that keep the site owner signed in to the admin area. They are
             strictly necessary and never set for visitors, so there is no cookie banner.
+          </p>
+          <p>
+            If you like a post, your browser remembers it in its local storage. This is only used to show
+            your like and let you remove it.
           </p>
           <p>
             The Ko-fi and social media buttons are plain links: nothing is loaded from those services

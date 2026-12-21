@@ -5,12 +5,15 @@ import type { PostKind } from "@/lib/types";
 import { notFound } from "next/navigation";
 import { renderMarkdown, type TocItem } from "@/lib/markdown";
 import { PostMeta } from "@/components/PostCard";
-import { getPublishedPost, sectionPath } from "@/lib/posts";
+import { getPublishedPost, postPath, sectionPath, siteUrl } from "@/lib/posts";
+import { getLikeCount } from "@/lib/likes";
 import { site } from "@/content/site";
 import { Avatar } from "@/components/Avatar";
 import { SupportCard } from "@/components/Sidebar";
 import { SubscribeForm } from "@/components/SubscribeForm";
 import { Comments } from "@/components/Comments";
+import { LikeButton } from "@/components/LikeButton";
+import { ShareButton } from "@/components/ShareButton";
 
 export async function postMetadata(slug: string, kind: PostKind): Promise<Metadata> {
   const post = await getPublishedPost(slug, kind);
@@ -43,6 +46,7 @@ async function PostContent({ params, kind }: { params: Promise<{ slug: string }>
   // Content is written only by the admin, so the generated HTML is trusted.
   const { html, toc } = renderMarkdown(post.content);
   const showToc = toc.length >= 2;
+  const likes = await getLikeCount(post.id);
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 lg:grid-cols-[1fr_320px]">
@@ -71,6 +75,10 @@ async function PostContent({ params, kind }: { params: Promise<{ slug: string }>
             </details>
           )}
           <div className="prose mt-8 max-w-[40rem]" dangerouslySetInnerHTML={{ __html: html }} />
+          <div className="mt-10 flex flex-wrap items-start gap-3 border-t border-border pt-6">
+            <LikeButton key={post.id} postId={post.id} initialCount={likes} />
+            <ShareButton title={post.title} url={`${siteUrl()}${postPath(post)}`} />
+          </div>
         </div>
       </article>
       <Comments postId={post.id} />
