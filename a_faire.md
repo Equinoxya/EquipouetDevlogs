@@ -7,8 +7,8 @@
 ## Idées, par priorité
 
 - [ ] **Page « Gortash Romance »** : avancée du mod (écriture, script, voix, tests) avec des barres de progression
-- [ ] **Article précédent / suivant** en bas des posts
-- [ ] **Sitemap** pour Google
+- [x] **Article précédent / suivant** en bas des posts
+- [x] **Sitemap** pour Google
 - [ ] **Galerie** : captures et teasers du mod
 - [ ] **FAQ** : compatibilité, consoles, date de sortie, spoilers
 - [ ] **Balises spoiler** : texte flouté, révélé au clic

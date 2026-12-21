@@ -13,6 +13,7 @@ import { SupportCard } from "@/components/Sidebar";
 import { SubscribeForm } from "@/components/SubscribeForm";
 import { Comments } from "@/components/Comments";
 import { LikeButton } from "@/components/LikeButton";
+import { PostNav } from "@/components/PostNav";
 import { ShareButton } from "@/components/ShareButton";
 
 export async function postMetadata(slug: string, kind: PostKind): Promise<Metadata> {
@@ -81,6 +82,7 @@ async function PostContent({ params, kind }: { params: Promise<{ slug: string }>
           </div>
         </div>
       </article>
+      <PostNav post={post} />
       <Comments postId={post.id} />
       </div>
       <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
