@@ -76,11 +76,9 @@ export const mods: Mod[] = [
     ],
     animations: { done: 8, total: 16 },
     next: [
-      { title: "Testing the quests.", text: "All four are in the mod, and now they have to survive me." },
-      { title: "The last reactions.", text: "Halsin and Minsc have opinions. I still have to hear them in game." },
+      { title: "The final test.", text: "A full playthrough of the game, from his first letter to the ending, with every quest and scene in place." },
       { title: "Animations.", text: "More gestures, made to fit every body type." },
-      { title: "Full playthroughs.", text: "Tav and Dark Urge, in English and French." },
-      { title: "The release.", text: "Picking a date, once all of this holds together." },
+      { title: "The release.", text: "Picking a date, once the mod has survived all of that." },
     ],
   },
 ];
