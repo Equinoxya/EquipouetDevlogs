@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { site } from "@/content/site";
-import { Avatar } from "./Avatar";
 
 const tabs = [
   { href: "/", label: "Home" },
@@ -19,8 +18,7 @@ export function ProfileHeader({ active }: { active: (typeof tabs)[number]["href"
         <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/20 to-[var(--background)]" />
       </div>
       <div className="relative mx-auto max-w-5xl px-4 text-center">
-        <Avatar size={112} className="-mt-16 border-2 border-[var(--gold)] shadow-[0_0_0_4px_var(--background),0_0_30px_rgb(200_162_90/0.25)]" />
-        <h1 className="mt-4 text-3xl font-bold uppercase tracking-[0.08em] text-[var(--gold-bright)] sm:text-5xl">{site.name}</h1>
+        <h1 className="-mt-6 sm:-mt-8 text-3xl font-bold uppercase tracking-[0.08em] text-[var(--gold-bright)] sm:text-5xl">{site.name}</h1>
         <p className="mx-auto mt-2 max-w-xl text-lg italic text-muted">{site.tagline}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <a href="#subscribe" className="btn">Get posts by email</a>
