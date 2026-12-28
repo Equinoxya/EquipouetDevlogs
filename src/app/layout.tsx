@@ -12,7 +12,7 @@ const display = Cinzel({ variable: "--font-display", subsets: ["latin"], weight:
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: site.name, template: `%s · ${site.name}` },
+  title: { default: site.tabTitle, template: `%s · ${site.name}` },
   description: site.tagline,
   alternates: { types: { "application/rss+xml": "/rss.xml" } },
 };
