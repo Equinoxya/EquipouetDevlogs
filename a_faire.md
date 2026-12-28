@@ -6,7 +6,7 @@
 
 ## Idées, par priorité
 
-- [ ] **Page « Gortash Romance »** : avancée du mod (écriture, script, voix, tests) avec des barres de progression
+- [x] **Page « Gortash Romance »** : avancée du mod (écriture, mise en scène, tests, animations) avec des barres de progression
 - [x] **Article précédent / suivant** en bas des posts
 - [x] **Sitemap** pour Google
 - [ ] **Galerie** : captures et teasers du mod

@@ -4,6 +4,7 @@ import { Avatar } from "./Avatar";
 
 const tabs = [
   { href: "/", label: "Home" },
+  { href: "/mods", label: "Mods" },
   { href: "/devlog", label: "Devlog" },
   { href: "/guides", label: "Guides" },
 ] as const;
@@ -24,7 +25,7 @@ export function ProfileHeader({ active }: { active: (typeof tabs)[number]["href"
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <a href="#subscribe" className="btn">Get posts by email</a>
         </div>
-        <nav className="mt-8 flex justify-center gap-8 sm:gap-12" aria-label="Sections">
+        <nav className="mt-8 flex justify-center gap-6 sm:gap-12" aria-label="Sections">
           {tabs.map((t) => (
             <Link
               key={t.href}

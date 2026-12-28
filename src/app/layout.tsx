@@ -27,7 +27,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Avatar size={32} className="border border-[var(--gold)]" />
               {site.name}
             </Link>
-            <Link href="/devlog" className="ml-auto hidden text-sm font-bold uppercase tracking-[0.12em] text-muted hover:text-foreground sm:block">Devlog</Link>
+            <Link href="/mods" className="ml-auto hidden text-sm font-bold uppercase tracking-[0.12em] text-muted hover:text-foreground sm:block">Mods</Link>
+            <Link href="/devlog" className="hidden text-sm font-bold uppercase tracking-[0.12em] text-muted hover:text-foreground sm:block">Devlog</Link>
             <Link href="/guides" className="hidden text-sm font-bold uppercase tracking-[0.12em] text-muted hover:text-foreground sm:block">Guides</Link>
             <a href="/rss.xml" className="hidden text-sm font-bold uppercase tracking-[0.12em] text-muted hover:text-foreground sm:block">RSS</a>
             <KofiButton label="Support" className="ml-auto !px-4 !py-2 text-sm sm:ml-0" />
