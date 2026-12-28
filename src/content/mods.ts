@@ -35,7 +35,7 @@ export const mods: Mod[] = [
     status: "In progress",
     description: "A Baldur's Gate 3 mod that makes Enver Gortash a full romance option, for Tav and for the Dark Urge.",
     release: "No release date yet",
-    updated: "2026-12-22",
+    updated: "2026-12-28",
     image: "/mods/gortash-romance.jpg",
     imageAlt: "Enver Gortash smiling in the sun",
     groups: [
@@ -69,7 +69,7 @@ export const mods: Mod[] = [
           { title: "After Orin", spoilerFree: "A scene after a big fight", status: "testing" },
           { title: "Dark Urge memories", status: "testing" },
           { title: "The breakup letter", spoilerFree: "A last letter", status: "testing", staged: true },
-          { title: "Halsin and Minsc react", status: "writing" },
+          { title: "Halsin and Minsc react", status: "testing" },
           { title: "Before the Iron Throne", spoilerFree: "An extra conversation", status: "writing" },
           { title: "A Dark Urge keepsake", status: "writing" },
         ],
