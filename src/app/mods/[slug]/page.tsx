@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { mods } from "@/content/mods";
-import { countPieces, getMeters, getMod } from "@/lib/mods";
+import { countPieces, getMeters, getMod, percent } from "@/lib/mods";
 import { formatDate, getPublishedPosts, postPath } from "@/lib/posts";
 import { ModPieces } from "@/components/ModPieces";
 import { SubscribeForm } from "@/components/SubscribeForm";
@@ -77,7 +77,7 @@ async function ModContent({ params }: { params: Promise<{ slug: string }> }) {
                     <span key={i} className={`flex-1 border ${i < m.done ? "border-[var(--gold)] bg-[var(--gold)]" : "border-[#5a4b36]"}`} />
                   ))}
                 </div>
-                <p className="font-display whitespace-nowrap text-xl font-bold text-[var(--gold-bright)]">{m.done} / {m.total}</p>
+                <p className="font-display whitespace-nowrap text-xl font-bold text-[var(--gold-bright)]">{percent(m)}%</p>
               </li>
             ))}
           </ul>

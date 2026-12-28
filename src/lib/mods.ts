@@ -4,6 +4,9 @@ export const modPath = (mod: Pick<Mod, "slug">) => `/mods/${mod.slug}`;
 export const getMod = (slug: string) => mods.find((m) => m.slug === slug);
 export const countPieces = (mod: Mod) => mod.groups.reduce((n, g) => n + g.pieces.length, 0);
 
+// Rounded down, so 100% only shows when everything is done.
+export const percent = (m: { done: number; total: number }) => (m.total ? Math.floor((m.done / m.total) * 100) : 0);
+
 export type Meter = { name: string; note: string; done: number; total: number };
 
 // Progress is counted from the list of pieces, so the bars always match it.

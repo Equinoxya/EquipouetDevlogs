@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { getPublishedPosts } from "@/lib/posts";
+import { mods } from "@/content/mods";
+import { ModBanner } from "@/components/ModBanner";
 import { PostCard } from "@/components/PostCard";
 import { ProfileHeader } from "@/components/ProfileHeader";
 import { Sidebar } from "@/components/Sidebar";
@@ -12,6 +14,7 @@ export default async function Home() {
       <div className="mx-auto grid max-w-5xl gap-6 px-4 py-10 lg:grid-cols-[300px_1fr]">
         <div className="order-2 lg:order-1"><Sidebar /></div>
         <section className="order-1 space-y-5 lg:order-2">
+          {mods[0] && <ModBanner mod={mods[0]} />}
           <h2 className="section-title">Latest</h2>
           {featured ? (
             <>

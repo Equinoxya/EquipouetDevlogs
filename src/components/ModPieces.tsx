@@ -59,7 +59,7 @@ export function ModPieces({ groups }: { groups: Mod["groups"] }) {
         )}
       </div>
       <ul className="flex flex-wrap gap-x-7 gap-y-2 text-muted">
-        {(Object.keys(STATUS) as PieceStatus[]).map((s) => (
+        {(Object.keys(STATUS) as PieceStatus[]).filter((s) => groups.some((g) => g.pieces.some((p) => p.status === s))).map((s) => (
           <li key={s} className="flex items-center gap-2.5"><Marker status={s} />{STATUS[s].label}</li>
         ))}
       </ul>
