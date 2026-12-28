@@ -52,8 +52,8 @@ export const mods: Mod[] = [
       {
         name: "The quests",
         pieces: [
-          { title: "In the Shadow of the Patriars", spoilerFree: "First quest", status: "testing" },
-          { title: "The Flymm House", spoilerFree: "Second quest", status: "testing" },
+          { title: "In the Shadow of the Patriars", spoilerFree: "First quest", status: "testing", staged: true },
+          { title: "The Flymm House", spoilerFree: "Second quest", status: "testing", staged: true },
           { title: "Who Was It For?", spoilerFree: "Dark Urge quest", status: "testing", staged: true },
           { title: "Raphael's Receipt", spoilerFree: "Fourth quest", status: "testing", staged: true },
         ],
@@ -66,7 +66,7 @@ export const mods: Mod[] = [
           { title: "Companion reactions", status: "done", staged: true },
           { title: "His jealousy", status: "done", staged: true },
           { title: "Gifts", status: "done", staged: true },
-          { title: "After Orin", spoilerFree: "A scene after a big fight", status: "testing" },
+          { title: "After Orin", spoilerFree: "A scene after a big fight", status: "testing", staged: true },
           { title: "Dark Urge memories", status: "done", staged: true },
           { title: "The breakup letter", spoilerFree: "A last letter", status: "testing", staged: true },
           { title: "Halsin and Minsc react", status: "testing" },
@@ -76,10 +76,11 @@ export const mods: Mod[] = [
     ],
     animations: { done: 8, total: 16 },
     next: [
-      { title: "Testing the quests.", text: "They're in the mod, and now they have to survive me." },
-      { title: "Halsin and Minsc.", text: "They have opinions about your new boyfriend." },
+      { title: "Testing the quests.", text: "All four are in the mod, and now they have to survive me." },
+      { title: "The last reactions.", text: "Halsin and Minsc have opinions. I still have to hear them in game." },
       { title: "Animations.", text: "More gestures, made to fit every body type." },
       { title: "Full playthroughs.", text: "Tav and Dark Urge, in English and French." },
+      { title: "The release.", text: "Picking a date, once all of this holds together." },
     ],
   },
 ];
