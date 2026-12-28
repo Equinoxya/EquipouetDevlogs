@@ -70,7 +70,7 @@ export const mods: Mod[] = [
           { title: "Dark Urge memories", status: "done", staged: true },
           { title: "The breakup letter", spoilerFree: "A last letter", status: "testing", staged: true },
           { title: "Halsin and Minsc react", status: "testing" },
-          { title: "A Dark Urge keepsake", status: "testing" },
+          { title: "A Dark Urge keepsake", status: "done", staged: true },
         ],
       },
     ],
