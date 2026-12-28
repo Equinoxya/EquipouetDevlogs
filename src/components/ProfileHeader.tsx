@@ -13,8 +13,8 @@ export function ProfileHeader({ active }: { active: (typeof tabs)[number]["href"
   return (
     <section className="relative border-b border-border">
       <div
-        className="relative h-56 bg-banner bg-cover sm:h-80"
-        style={site.banner ? { backgroundImage: `url(${site.banner})`, backgroundPosition: "center 18%" } : undefined}
+        className="relative h-56 bg-banner bg-cover sm:h-[clamp(20rem,31vw,36rem)]"
+        style={site.banner ? { backgroundImage: `url(${site.banner})`, backgroundPosition: "center 8%" } : undefined}
       >
         <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/20 to-[var(--background)]" />
       </div>
