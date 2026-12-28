@@ -20,7 +20,7 @@ export const site = {
       title: "Gortash Romance",
       status: "In progress",
       description: "A Baldur's Gate 3 mod that makes Enver Gortash a full romance option.",
-      href: "/devlog" as string | undefined,
+      href: "/mods/gortash-romance" as string | undefined,
     },
   ],
 };
