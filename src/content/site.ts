@@ -8,7 +8,7 @@ export const site = {
   // Shown on the privacy policy and legal notice pages.
   contact: "equipouet.dev@gmail.com",
   // Images (URL or file in /public). Leave undefined to use the default banner and initial.
-  avatar: "/avatar.jpg" as string | undefined,
+  avatar: undefined as string | undefined,
   banner: "/banner.jpg" as string | undefined,
   links: [
     { label: "Bluesky", href: "https://bsky.app/profile/equipouet.bsky.social" },
