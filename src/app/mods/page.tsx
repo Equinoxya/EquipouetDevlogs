@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { mods } from "@/content/mods";
-import { getMeters, modPath } from "@/lib/mods";
+import { getMeters, modPath, percent } from "@/lib/mods";
 
 export const metadata: Metadata = {
   title: "Mods",
@@ -35,10 +35,10 @@ export default function ModsPage() {
                 <li key={m.name}>
                   <p className="mb-1.5 flex justify-between gap-2">
                     <span>{m.name}</span>
-                    <span className="font-bold tabular-nums lining-nums text-[var(--gold-bright)]">{m.done} / {m.total}</span>
+                    <span className="font-bold tabular-nums lining-nums text-[var(--gold-bright)]">{percent(m)}%</span>
                   </p>
                   <div aria-hidden className="h-2 border border-border">
-                    <div className="h-full bg-[var(--gold)]" style={{ width: `${(m.done / m.total) * 100}%` }} />
+                    <div className="h-full bg-[var(--gold)]" style={{ width: `${percent(m)}%` }} />
                   </div>
                 </li>
               ))}
