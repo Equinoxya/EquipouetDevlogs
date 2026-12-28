@@ -1,6 +1,8 @@
 // Edit this file to introduce yourself and list your projects.
 export const site = {
   name: "Equipouet",
+  // Browser tab title on the home page (other pages show "Page · name").
+  tabTitle: "Equipouet · Baldur's Gate 3 Devlog",
   tagline: "Modding Baldur's Gate 3, one romance at a time.",
   bio: "Developer and big Baldur's Gate 3 fan. I'm building a romance mod for Enver Gortash, and this devlog is where I share how it's going: the writing, the scripting, the bugs and the small wins.",
   // Shown on the privacy policy and legal notice pages.
