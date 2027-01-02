@@ -43,7 +43,7 @@ async function Join({ params }: Readonly<Pick<PageProps<"/join/[token]">, "param
         <form action={switchAccount} className="space-y-3 border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-4 py-3">
           <input type="hidden" name="token" value={token} />
           <p>
-            You&apos;re already signed in as <strong className="break-all">{email}</strong>. This access will be added to that account, so you
+            You&apos;re already signed in as <strong className="break-words">{email}</strong>. This access will be added to that account, so you
             don&apos;t need a new password.
           </p>
           <button type="submit" className="btn !px-4 !py-1.5 text-sm">Use another account</button>
