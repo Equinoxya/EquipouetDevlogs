@@ -3,6 +3,8 @@ import { ActionForm } from "@/components/ActionForm";
 import { AgreementStatus } from "@/components/AgreementStatus";
 import { FileList } from "@/components/translate/FileList";
 import { XmlForm } from "@/components/translate/XmlForm";
+import { Invitations } from "@/components/Invitations";
+import { unconfirmedAccounts } from "@/lib/accounts";
 import { requireAdmin } from "@/lib/auth";
 import { formatDate } from "@/lib/posts";
 import { getLanguages, getSourceVersions, getTranslationFiles, getTranslators, type Language, type SourceVersion, type Translator } from "@/lib/translate";
@@ -10,9 +12,7 @@ import { LANGUAGE_STATUSES } from "@/lib/translate-labels";
 import {
   createSourceUpload,
   deleteTranslator,
-  inviteTranslator,
   publishSource,
-  resendTranslatorInvite,
   setTranslatorAccess,
   updateSourceNotes,
 } from "./actions";
@@ -29,7 +29,12 @@ const SMALL = "btn !px-4 !py-1.5 text-sm";
 
 async function Translations() {
   await requireAdmin();
-  const [versions, languages, translators] = await Promise.all([getSourceVersions(), getLanguages(), getTranslators()]);
+  const [versions, languages, translators, unconfirmed] = await Promise.all([
+    getSourceVersions(),
+    getLanguages(),
+    getTranslators(),
+    unconfirmedAccounts(),
+  ]);
 
   return (
     <div className="space-y-10">
@@ -59,25 +64,8 @@ async function Translations() {
 
       <section className="space-y-4">
         <h2 className="text-2xl font-black">Translators <span className="text-muted">({translators.length})</span></h2>
-        <ActionForm action={inviteTranslator} reset className="card space-y-3 p-5">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <label className="block">
-              <span className="text-sm font-bold">Email</span>
-              <input name="email" type="email" required maxLength={254} className="field mt-1" />
-            </label>
-            <label className="block">
-              <span className="text-sm font-bold">Nickname</span>
-              <input name="pseudo" required maxLength={40} className="field mt-1" />
-            </label>
-            <label className="block">
-              <span className="text-sm font-bold">Language</span>
-              <input name="language" required maxLength={40} list="languages" placeholder="French" className="field mt-1" />
-            </label>
-          </div>
-          <datalist id="languages">{languages.map((l) => <option key={l.id} value={l.name} />)}</datalist>
-          <button type="submit" className="btn btn-primary">Invite</button>
-        </ActionForm>
-        {translators.map((t) => <TranslatorCard key={t.user_id} translator={t} />)}
+        <Invitations space="translate" />
+        {translators.map((t) => <TranslatorCard key={t.user_id} translator={t} unconfirmed={unconfirmed.has(t.user_id)} />)}
       </section>
     </div>
   );
@@ -132,22 +120,17 @@ async function LanguageCard({ language, translator, current }: Readonly<{ langua
   );
 }
 
-function TranslatorCard({ translator: t }: Readonly<{ translator: Translator }>) {
+function TranslatorCard({ translator: t, unconfirmed }: Readonly<{ translator: Translator; unconfirmed: boolean }>) {
   return (
     <article className="card space-y-3 p-5">
       <p className="flex flex-wrap items-center gap-2">
         <span className="font-bold">{t.pseudo}</span>
-        <span className="flex-1 text-sm text-muted">{t.languages.name} · {t.email} · {formatDate(t.created_at)}</span>
+        <span className="flex-1 text-sm text-muted">{t.languages.name} · {t.network && `${t.network} · `}{t.email} · {formatDate(t.created_at)}</span>
+        {unconfirmed && <span className="tag">Email not confirmed</span>}
         {!t.active && <span className="tag">No access</span>}
       </p>
       <AgreementStatus space="translate" member={t} />
       <div className="flex flex-wrap items-start gap-3">
-        {t.active && (
-          <ActionForm action={resendTranslatorInvite} className="space-y-2">
-            <input type="hidden" name="id" value={t.user_id} />
-            <button type="submit" className={SMALL}>Resend invitation</button>
-          </ActionForm>
-        )}
         <ActionForm action={setTranslatorAccess} className="space-y-2">
           <input type="hidden" name="id" value={t.user_id} />
           <button type="submit" name="active" value={String(!t.active)} className={SMALL}>{t.active ? "Remove access" : "Restore access"}</button>

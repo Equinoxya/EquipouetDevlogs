@@ -39,14 +39,20 @@ export default function PrivacyPage() {
             for each post, so your likes can&apos;t be linked together or to you.
           </p>
           <p>
-            <strong>If you are a beta tester</strong>, the site stores the email address and nickname you were
-            invited with, your sign-in dates, the version of the confidentiality agreement you accepted and when, and the bugs you report with their
-            screenshots. The other testers see your nickname, your bugs and your screenshots, never your email.
+            <strong>If you are a beta tester</strong>, the site stores your email address, your nickname,
+            the social network where Equipouet knows you, your sign-in dates, the version of the confidentiality agreement you accepted and when, and the bugs you report with their
+            screenshots. The other testers see your nickname, your bugs and your screenshots, never your email or your network.
           </p>
           <p>
-            <strong>If you are a translator</strong>, the site stores the email address and nickname you were
-            invited with, your language, your sign-in dates, the version of the confidentiality agreement you accepted and when, and the files you send. Someone who takes over your
-            language sees your nickname and your files, never your email.
+            <strong>If you are a translator</strong>, the site stores your email address, your nickname,
+            the social network where Equipouet knows you, your language, your sign-in dates, the version of the confidentiality agreement you accepted and when, and the files you send. Someone who takes over your
+            language sees your nickname and your files, never your email or your network.
+          </p>
+          <p>
+            <strong>If you have an account</strong>, your password is hashed: nobody can read it, not even the site owner.
+            To protect the accounts, the site counts the failed sign-ins for an email address and remembers when it last sent it
+            an email. This is saved with a hash of the address, not the address itself. The site owner can add a note to an invitation,
+            to remember who it is for.
           </p>
           <p>
             <strong>If you just read the site</strong>, nothing is stored about you. There are no
@@ -64,7 +70,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             Beta testers&apos; and translators&apos; data is used only to run the beta and the translations:
-            signing in, following the progress, fixing bugs and adding the translations to the mod. The legal basis is your consent: you agree to take part, and you can stop at any time.
+            signing in, contacting you if there is a problem, following the progress, fixing bugs and adding the translations to the mod. The legal basis is your consent: you agree to take part, and you can stop at any time.
           </p>
 
           <h2>How long it is kept</h2>
@@ -81,6 +87,8 @@ export default function PrivacyPage() {
               Translators: until you leave or ask for deletion. Your account and email are then deleted. Your
               files stay, without your nickname, unless you ask for them to be removed.
             </li>
+            <li>Failed sign-ins: 30 days after the last one. They are then deleted at the next sign-in on the site.</li>
+            <li>Invitations: 30 days after they expire. They are then deleted when the next one is created.</li>
           </ul>
 
           <h2>Who processes it</h2>

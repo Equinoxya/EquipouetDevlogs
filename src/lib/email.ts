@@ -233,32 +233,32 @@ export async function sendPostToSubscribers(post: Post) {
   return abonnes.length;
 }
 
+// Accounts
+
+const ignore = `<p style="margin:16px 0 0;font-size:13px;color:${C.muted}">If you didn't ask for this, just ignore this email.</p>`;
+
+export function confirmAccountHtml(url: string) {
+  return layout(
+    `${h1("Confirm your email address")}
+<p style="margin:0 0 16px">Your account is almost ready. Confirm your address to open your space. This link works once and expires in one hour.</p>
+<p style="margin:0 0 16px">Too late? Sign in with your password on <a href="${siteUrl()}/login" style="color:${C.goldBright}">the sign-in page</a> and you'll get a new link.</p>
+${button(url, "Confirm my address")}
+${ignore}`,
+    { preheader: "One click to open your space." },
+  );
+}
+
+export function newPasswordHtml(url: string) {
+  return layout(
+    `${h1("Choose a new password")}
+<p style="margin:0 0 16px">Use this link to choose a new password. It works once and expires in one hour.</p>
+${button(url, "Choose a password")}
+${ignore}`,
+    { preheader: "Your link to choose a new password." },
+  );
+}
+
 // Beta tester space
-
-// The button signs in directly, once and for one hour. After that, the sign-in page sends a new link.
-const inviteHelp = () =>
-  `<p style="margin:0 0 16px">No password needed: this button signs you in. It works once and expires in one hour. After that, get a new link with this email address on <a href="${siteUrl()}/login" style="color:${C.goldBright}">the sign-in page</a>.</p>`;
-
-export function betaInviteHtml(pseudo: string, url: string) {
-  return layout(
-    `${h1("You're invited to the beta")}
-<p style="margin:0 0 16px">Hi ${escape(pseudo)}, you can now test Gortash Romance before everyone else: download the mod, play and report bugs.</p>
-${inviteHelp()}
-${button(url, "Open the beta space")}
-<p style="margin:16px 0 0;font-size:13px;color:${C.muted}">The mod is on Google Drive: you need a Google account that ${escape(site.name)} has added to the folder.</p>`,
-    { preheader: "Your access to the Gortash Romance beta." },
-  );
-}
-
-export function loginHtml(url: string) {
-  return layout(
-    `${h1("Your sign-in link")}
-<p style="margin:0 0 16px">Use this link to open your space. It works once and expires in one hour.</p>
-${button(url, "Sign in")}
-<p style="margin:16px 0 0;font-size:13px;color:${C.muted}">If you didn't ask for this, just ignore this email.</p>`,
-    { preheader: "One click to sign in." },
-  );
-}
 
 type BugAlert = {
   id: string;
@@ -287,26 +287,16 @@ async function send(to: string, subject: string, html: string) {
   if (error) throw new Error(error.message);
 }
 
-export const sendBetaInvite = (email: string, pseudo: string, url: string) =>
-  send(email, "You're invited to the Gortash Romance beta", betaInviteHtml(pseudo, url));
+export const sendConfirmAccount = (email: string, url: string) =>
+  send(email, "Confirm your email address", confirmAccountHtml(url));
 
-export const sendLogin = (email: string, url: string) =>
-  send(email, "Your sign-in link", loginHtml(url));
+export const sendNewPassword = (email: string, url: string) =>
+  send(email, "Choose a new password", newPasswordHtml(url));
 
 export const sendBugAlert = (to: string, bug: BugAlert) =>
   send(to, `[${SEVERITIES[bug.severity]}] ${bug.title}`, bugAlertHtml(bug));
 
 // Translator space
-
-export function translatorInviteHtml(pseudo: string, language: string, url: string) {
-  return layout(
-    `${h1("You're invited to translate")}
-<p style="margin:0 0 16px">Hi ${escape(pseudo)}, you can now translate Gortash Romance into <strong style="color:${C.goldBright}">${escape(language)}</strong>: download the English texts, send your file and share your progress.</p>
-${inviteHelp()}
-${button(url, "Open the translator space")}`,
-    { preheader: "Your access to the Gortash Romance translations." },
-  );
-}
 
 type TranslationAlert = { languageId: string; language: string; pseudo: string; version: string };
 
@@ -319,9 +309,6 @@ ${button(url, "Open the translations")}`,
     { preheader: `${pseudo} sent a file.` },
   );
 }
-
-export const sendTranslatorInvite = (email: string, pseudo: string, language: string, url: string) =>
-  send(email, "You're invited to translate Gortash Romance", translatorInviteHtml(pseudo, language, url));
 
 export const sendTranslationAlert = (to: string, alert: TranslationAlert) =>
   send(to, `New ${alert.language} translation file`, translationAlertHtml(alert));

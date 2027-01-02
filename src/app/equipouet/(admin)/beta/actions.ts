@@ -1,42 +1,13 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { accountId, deleteUnusedAccount, signInUrl, trySend } from "@/lib/accounts";
+import { deleteUnusedAccount } from "@/lib/accounts";
 import { requireAdmin } from "@/lib/auth";
 import { isBugStatus, SCREENSHOT_BUCKET } from "@/lib/beta-labels";
-import { sendBetaInvite } from "@/lib/email";
-import { DUPLICATE, field, isEmail, isUuid, type FormState } from "@/lib/form";
+import { DUPLICATE, field, isUuid, type FormState } from "@/lib/form";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Testers
-
-export async function inviteTester(formData: FormData): Promise<FormState> {
-  await requireAdmin();
-  const email = field(formData, "email").toLowerCase();
-  const pseudo = field(formData, "pseudo");
-  if (!isEmail(email)) return { message: "Please enter a valid email address." };
-  if (!pseudo || pseudo.length > 40) return { message: "Please enter a nickname (40 characters max)." };
-
-  const admin = createAdminClient();
-  const { data: testers, error: readError } = await admin.from("testers").select("email, pseudo");
-  if (readError) return { message: `Error: ${readError.message}` };
-  if (testers.some((t) => t.email === email)) return { message: "This address is already invited." };
-  if (testers.some((t) => t.pseudo.toLowerCase() === pseudo.toLowerCase())) return { message: "This nickname is already taken." };
-
-  try {
-    const { error } = await admin.from("testers").insert({ user_id: await accountId(email), email, pseudo });
-    if (error?.code === DUPLICATE) return { message: "This address or nickname is already taken." };
-    if (error) throw error;
-  } catch (e) {
-    console.error("inviteTester", e);
-    return { message: "The tester couldn't be created, please try again." };
-  }
-
-  const failure = await trySend(async () => sendBetaInvite(email, pseudo, await signInUrl(email, "beta")));
-  refresh();
-  if (failure) return { message: `${pseudo} was added, but the email couldn't be sent (${failure}). Use "Resend invitation".` };
-  return { ok: true, message: `${pseudo} is invited. Add ${email} to the Google Drive folder.` };
-}
 
 async function findTester(formData: FormData) {
   const id = field(formData, "id");
@@ -46,14 +17,6 @@ async function findTester(formData: FormData) {
 }
 
 const NOT_FOUND: FormState = { message: "Not found, please reload the page." };
-
-export async function resendInvite(formData: FormData): Promise<FormState> {
-  await requireAdmin();
-  const tester = await findTester(formData);
-  if (!tester) return NOT_FOUND;
-  const failure = await trySend(async () => sendBetaInvite(tester.email, tester.pseudo, await signInUrl(tester.email, "beta")));
-  return failure ? { message: `The email couldn't be sent (${failure}).` } : { ok: true, message: "Invitation sent." };
-}
 
 export async function setTesterAccess(formData: FormData): Promise<FormState> {
   await requireAdmin();

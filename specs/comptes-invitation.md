@@ -1,6 +1,6 @@
 # Comptes sur invitation
 
-Statut : à valider
+Statut : validée
 
 ## Objectif
 

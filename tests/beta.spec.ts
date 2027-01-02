@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { supabaseEnv } from "./env";
-import { accept, ADMIN, addTester, adminPage, askLink, db, publicClient, setup } from "./helpers";
+import { accept, ADMIN, addTester, adminPage, db, publicClient, setup, signIn } from "./helpers";
 
 // The numbers are the acceptance criteria of specs/espace-beta.md.
+// Numbers 1 to 4 (invitation and sign-in) are in accounts.spec.ts.
 
 const { url } = supabaseEnv();
-const { box, mailTo, signInLink, inviteLink, signIn } = setup();
+const { box, mailTo } = setup();
 const DRIVE = "https://drive.google.com/drive/folders/test";
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 
@@ -22,107 +23,6 @@ async function fillBug(page: Page, title = "He vanishes") {
   await page.getByLabel("What happened?").fill("Gortash disappears after the dance.");
 }
 const bugs = async () => (await db.from("beta_bugs").select("*").throwOnError()).data!;
-
-// Invitation and sign-in
-
-test("1. an invited tester gets the email and signs in without a password", async ({ browser, page }) => {
-  const admin = await adminPage(browser, "/equipouet/beta/testers");
-  await admin.getByLabel("Email").fill("Karlach@Example.com");
-  await admin.getByLabel("Nickname").fill("Karlach");
-  await admin.getByRole("button", { name: "Invite" }).click();
-  await expect(admin.getByRole("status")).toContainText("Karlach is invited");
-
-  // The button of the invitation signs in directly.
-  const link = await inviteLink("karlach@example.com", "beta");
-  await page.goto(link);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await accept(page, "beta");
-  await expect(page.getByText("Nothing to test yet.")).toBeVisible();
-
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await page.waitForURL("**/login");
-  await page.goto("/beta");
-  await expect(page).toHaveURL(/\/login$/);
-
-  // Used or expired: the sign-in page sends a new link.
-  await page.goto(link);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("status")).toHaveText("This link has expired or has already been used.");
-  await page.getByRole("link", { name: "Get a new link" }).click();
-  await signIn(page, "karlach@example.com");
-
-  // "Resend invitation" gives a new working link.
-  box.current.mails.length = 0;
-  await admin.getByRole("button", { name: "Resend invitation" }).click();
-  await page.context().clearCookies();
-  await page.goto(await inviteLink("karlach@example.com", "beta"));
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/beta");
-});
-
-test("2 and 4. the link is used by the button only, and only once", async ({ page, request }) => {
-  const tester = await addTester();
-  await askLink(page, tester.email);
-  const link = await signInLink(tester.email);
-  await request.get(link);
-  await page.goto(link);
-  await page.goto(link);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/beta");
-
-  await page.context().clearCookies();
-  await page.goto(link);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("status")).toHaveText("This link has expired or has already been used.");
-  await expect(page.getByRole("link", { name: "Get a new link" })).toBeVisible();
-  await page.goto("/beta");
-  await expect(page).toHaveURL(/\/login$/);
-});
-
-test("3. unknown, removed and invited addresses get the same answer", async ({ page }) => {
-  const removed = await addTester("removed@example.com", "Removed");
-  await db.from("testers").update({ active: false }).eq("user_id", removed.id).throwOnError();
-  const tester = await addTester();
-  await askLink(page, "unknown@example.com");
-  await askLink(page, removed.email);
-  await askLink(page, tester.email); // askLink checks the message
-  await mailTo(tester.email);
-  // Asking again within a minute sends nothing more.
-  await askLink(page, tester.email);
-  const other = await addTester("gale@example.com", "Gale");
-  await askLink(page, other.email);
-  await mailTo(other.email);
-  expect(box.current.mails.map((m) => m.to)).toEqual([tester.email, other.email]);
-});
-
-test("a sign-in email that fails keeps the same answer and can be asked again right away", async ({ page }) => {
-  const tester = await addTester();
-  box.current.failing = true;
-  await askLink(page, tester.email);
-  await expect.poll(async () => box.current.attempts > 0 && (await db.from("testers").select("login_sent_at").single()).data?.login_sent_at).toBeNull();
-  box.current.failing = false;
-  await askLink(page, tester.email);
-  await mailTo(tester.email);
-});
-
-test("the admin sees duplicates and failed invitations", async ({ browser }) => {
-  await addTester();
-  const admin = await adminPage(browser, "/equipouet/beta/testers");
-  const invite = async (email: string, pseudo: string, message: string) => {
-    await admin.getByLabel("Email").fill(email);
-    await admin.getByLabel("Nickname").fill(pseudo);
-    await admin.getByRole("button", { name: "Invite", exact: true }).click();
-    await expect(admin.getByRole("status")).toContainText(message);
-  };
-  await invite("astarion@example.com", "Other", "already invited");
-  await invite("gale@example.com", "ASTARION", "already taken");
-  box.current.failing = true;
-  await invite("gale@example.com", "Gale", "the email couldn't be sent");
-  await expect(admin.getByRole("article").filter({ hasText: "gale@example.com" })).toBeVisible();
-  box.current.failing = false;
-  await admin.getByRole("article").filter({ hasText: "gale@example.com" }).getByRole("button", { name: "Resend invitation" }).click();
-  await mailTo("gale@example.com");
-});
 
 // Access
 
@@ -160,7 +60,7 @@ test("7. a tester can't open the admin or run its actions", async ({ page, brows
   await signIn(page, tester.email);
   for (const path of ["/equipouet", "/equipouet/beta", "/equipouet/beta/testers", "/equipouet/beta/bugs"]) {
     await page.goto(path);
-    await expect(page).toHaveURL(/\/equipouet\/login/);
+    await expect(page).toHaveURL(/\/beta$/);
   }
   // Replays a real admin request with the tester's cookies.
   const admin = await adminPage(browser, "/equipouet/beta/testers");
@@ -364,11 +264,9 @@ test("16. deleting a tester erases the account and keeps the bugs", async ({ pag
 });
 
 test("the admin can be a tester too, and deleting that tester keeps the admin account", async ({ browser }) => {
+  const { data } = await db.auth.admin.listUsers();
+  await db.from("testers").insert({ user_id: data.users[0].id, email: ADMIN.email, pseudo: "Equi" }).throwOnError();
   const admin = await adminPage(browser, "/equipouet/beta/testers");
-  await admin.getByLabel("Email").fill(ADMIN.email);
-  await admin.getByLabel("Nickname").fill("Equi");
-  await admin.getByRole("button", { name: "Invite" }).click();
-  await expect(admin.getByRole("article")).toContainText("Equi");
   await admin.goto("/beta");
   await accept(admin, "beta");
   await expect(admin.getByText("Nothing to test yet.")).toBeVisible();

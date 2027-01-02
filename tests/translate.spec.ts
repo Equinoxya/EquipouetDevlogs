@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { supabaseEnv } from "./env";
-import { accept, ADMIN, addAccount, addTester, adminPage, agreed, askLink, db, publicClient, setup } from "./helpers";
+import { ADMIN, addAccount, addTester, adminPage, agreed, db, publicClient, setup, signIn } from "./helpers";
 
 // The numbers are the acceptance criteria of specs/espace-traducteurs.md.
-// Number 19 is the beta suite itself (beta.spec.ts).
+// Numbers 1 and 5 (invitation and sign-in) are in accounts.spec.ts, and 19 is the beta suite itself.
 
 const { url } = supabaseEnv();
-const { box, mailTo, signInLink, inviteLink, signIn } = setup();
+const { box, mailTo } = setup();
 const xml = (text: string) => Buffer.from(`<?xml version="1.0" encoding="utf-8"?>\n<contentList><content contentuid="h1" version="1">${text}</content></contentList>`);
 const ENGLISH = xml("You came back.");
 
@@ -46,95 +46,25 @@ async function download(page: Page, click: () => Promise<void>) {
 const files = async () => (await db.from("translation_files").select("*").throwOnError()).data!;
 const xmlFile = (buffer: Buffer, name = "french.xml", mimeType = "application/xml") => ({ name, mimeType, buffer });
 
-// Invitation and sign-in
+// Access
 
-test("1. an invited translator gets the email and signs in without a password", async ({ browser, page }) => {
-  const admin = await adminPage(browser, "/equipouet/translations");
-  await admin.getByLabel("Email").fill("Wyll@Example.com");
-  await admin.getByLabel("Nickname").fill("Wyll");
-  await admin.getByLabel("Language", { exact: true }).fill("French");
-  await admin.getByRole("button", { name: "Invite" }).click();
-  await expect(admin.getByRole("status")).toHaveText("Wyll is invited.");
-  expect((await mailTo("wyll@example.com")).html).toContain("French");
-
-  // The button of the invitation signs in directly.
-  await page.goto(await inviteLink("wyll@example.com", "translate"));
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await accept(page, "translate");
-  await expect(page.getByText("Nothing to translate yet.")).toBeVisible();
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await page.waitForURL("**/login");
-  await page.goto("/translate");
-  await expect(page).toHaveURL(/\/login$/);
-});
-
-test("2. a language has one active translator, whatever the order of the requests", async ({ browser }) => {
+test("2. a language has one active translator", async ({ browser }) => {
   const french = await addLanguage();
   const wyll = await addTranslator(french);
-  const admin = await adminPage(browser, "/equipouet/translations");
-  const invite = async (email: string, pseudo: string, language: string, message: string) => {
-    await admin.getByLabel("Email").fill(email);
-    await admin.getByLabel("Nickname").fill(pseudo);
-    await admin.getByLabel("Language", { exact: true }).fill(language);
-    await admin.getByRole("button", { name: "Invite", exact: true }).click();
-    await expect(admin.getByRole("status").first()).toContainText(message);
-  };
-  await invite("gale@example.com", "Gale", "FRENCH", "already has a translator");
-  await invite("wyll@example.com", "Other", "German", "already invited");
-  await invite("gale@example.com", "WYLL", "German", "already taken");
-
-  // Two requests at the same time: the database refuses the second one.
+  // The database refuses a second one.
   const gale = await addAccount("gale@example.com");
-  const { error } = await db.from("translators").insert({ user_id: gale, email: "gale@example.com", pseudo: "Gale", language_id: french });
-  expect(error?.message).toContain("translators_active_language_idx");
+  const second = { user_id: gale, email: "gale@example.com", pseudo: "Gale", language_id: french };
+  expect((await db.from("translators").insert(second)).error?.message).toContain("translators_active_language_idx");
 
   // A removed translator can't come back once the language is given to someone else.
+  const admin = await adminPage(browser, "/equipouet/translations");
   const card = admin.getByRole("article").filter({ hasText: wyll.email });
   await card.getByRole("button", { name: "Remove access" }).click();
   await expect(card.getByText("No access")).toBeVisible();
-  await invite("gale@example.com", "Gale", "french", "Gale is invited.");
+  await db.from("translators").insert(second).throwOnError();
   await card.getByRole("button", { name: "Restore access" }).click();
   await expect(card.getByRole("status")).toHaveText("French now has another translator.");
-  expect((await db.from("languages").select("name")).data).toEqual([{ name: "French" }]);
 });
-
-test("a tester invited to translate lands in the translator space", async ({ browser, page }) => {
-  const tester = await addTester();
-  const admin = await adminPage(browser, "/equipouet/translations");
-  await admin.getByLabel("Email").fill(tester.email);
-  await admin.getByLabel("Nickname").fill(tester.pseudo);
-  await admin.getByLabel("Language", { exact: true }).fill("French");
-  await admin.getByRole("button", { name: "Invite" }).click();
-  await page.goto(await inviteLink(tester.email, "translate"));
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await accept(page, "translate");
-});
-
-test("a failed invitation can be sent again", async ({ browser }) => {
-  const admin = await adminPage(browser, "/equipouet/translations");
-  box.current.failing = true;
-  await admin.getByLabel("Email").fill("wyll@example.com");
-  await admin.getByLabel("Nickname").fill("Wyll");
-  await admin.getByLabel("Language", { exact: true }).fill("French");
-  await admin.getByRole("button", { name: "Invite" }).click();
-  await expect(admin.getByRole("status")).toContainText("the email couldn't be sent");
-  box.current.failing = false;
-  await admin.getByRole("button", { name: "Resend invitation" }).click();
-  await mailTo("wyll@example.com");
-});
-
-test("5. old sign-in links still work", async ({ page }) => {
-  const tester = await addTester();
-  await page.goto("/beta/login");
-  await expect(page).toHaveURL(/:3100\/login$/);
-  await askLink(page, tester.email);
-  const old = (await signInLink(tester.email)).replace("/login/confirm", "/beta/login/confirm");
-  await page.goto(old);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/beta");
-});
-
-// Access
 
 test("3. translators and testers only see their own space and language", async ({ page, browser }) => {
   const french = await addLanguage();
@@ -152,13 +82,13 @@ test("3. translators and testers only see their own space and language", async (
   expect((await page.request.get(`/translate/files/translation/${mine}`)).status()).toBe(200);
   expect((await page.request.get(`/translate/files/translation/${other}`)).status()).toBe(404);
   await page.goto("/beta");
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/translate$/);
 
   const tester = await addTester();
   const testerPage = await (await browser.newContext()).newPage();
   await signIn(testerPage, tester.email);
   await testerPage.goto("/translate");
-  await expect(testerPage).toHaveURL(/\/login$/);
+  await expect(testerPage).toHaveURL(/\/beta$/);
   const res = await testerPage.request.get(`/translate/files/source/${version}`);
   expect(await res.text()).not.toContain("You came back.");
 });
@@ -171,15 +101,11 @@ test("4 and 18. someone with both accesses switches space, and keeps one when th
   await expect(page.getByText("Nothing to translate yet.")).toBeVisible();
   await page.getByRole("link", { name: "Beta", exact: true }).click();
   await expect(page.getByText("Nothing to test yet.")).toBeVisible();
-  // One sign-in email per minute, for both spaces together.
-  const other = await (await browser.newContext()).newPage();
-  await askLink(other, tester.email);
 
   const admin = await adminPage(browser, "/equipouet/beta/testers");
   admin.on("dialog", (d) => d.accept());
   await admin.getByRole("button", { name: "Delete" }).click();
   await expect(admin.getByText(tester.email)).toHaveCount(0);
-  expect(box.current.mails.filter((m) => m.to === tester.email)).toHaveLength(1);
   await page.goto("/translate");
   await expect(page.getByText("Nothing to translate yet.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Beta", exact: true })).toHaveCount(0);
@@ -204,7 +130,7 @@ test("6. nothing leaks without signing in", async ({ request }) => {
     expect(res.headers().location).toMatch(/\/login$/);
   }
   const res = await request.get(`/equipouet/files/translation/${file}`, { maxRedirects: 0 });
-  expect(res.headers().location).toContain("/equipouet/login");
+  expect(res.headers().location).toMatch(/\/login$/);
 });
 
 test("7. removing access works on the next page and the next action", async ({ page }) => {
@@ -231,9 +157,9 @@ test("8. a translator can't open the admin or run its actions", async ({ page, b
   const file = await addFile(french, await addSource(), wyll.id);
   await signIn(page, wyll.email, "/translate");
   await page.goto("/equipouet/translations");
-  await expect(page).toHaveURL(/\/equipouet\/login/);
+  await expect(page).toHaveURL(/\/translate$/);
   const res = await page.request.get(`/equipouet/files/translation/${file}`, { maxRedirects: 0 });
-  expect(res.headers().location).toContain("/equipouet/login");
+  expect(res.headers().location).toMatch(/\/login$/);
 
   const admin = await adminPage(browser, "/equipouet/translations");
   const [sent] = await Promise.all([

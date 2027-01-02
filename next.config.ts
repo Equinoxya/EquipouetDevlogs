@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/beta/login", destination: "/login", permanent: true },
       { source: "/beta/login/confirm", destination: "/login/confirm", permanent: true },
+      // The admin used to have its own sign-in page.
+      { source: "/equipouet/login", destination: "/login", permanent: true },
     ];
   },
   turbopack: {

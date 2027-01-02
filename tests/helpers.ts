@@ -8,7 +8,7 @@ const { url, publishableKey, secretKey } = supabaseEnv();
 export const db = createClient(url, secretKey, { auth: { persistSession: false } });
 export const publicClient = () => createClient(url, publishableKey, { auth: { persistSession: false } });
 export const ADMIN = { email: "admin@example.com", password: "test-password-1" };
-const NEUTRAL = "If this address is invited, a sign-in link is on its way. Check your inbox.";
+export const PASSWORD = "correct horse battery";
 
 // In deletion order, with one required column each.
 const TABLES = [
@@ -19,6 +19,8 @@ const TABLES = [
   ["source_versions", "id"],
   ["translators", "user_id"],
   ["languages", "id"],
+  ["invitations", "id"],
+  ["login_attempts", "email_hash"],
 ];
 
 // Empty tables, one admin account and a fake mailbox for each test.
@@ -42,44 +44,37 @@ export function setup() {
     await expect.poll(() => !!find()).toBe(true);
     return find()!;
   }
-  async function signInLink(email: string) {
-    const { html } = await mailTo(email, "Your sign-in link");
-    return html.match(/href="([^"]*\/login\/confirm[^"]*)"/)![1];
+  // Link of the last email of that kind.
+  async function linkTo(email: string, path: "/login/confirm" | "/login/reset") {
+    const { html } = await mailTo(email, path);
+    return html.match(new RegExp(`href="([^"]*${path}[^"]*)"`))![1];
   }
-  // Link of the last invitation (the sign-in email has no "space").
-  async function inviteLink(email: string, space: "beta" | "translate") {
-    const { html } = await mailTo(email, `space=${space}`);
-    return html.match(/href="([^"]*\/login\/confirm[^"]*)"/)![1].replaceAll("&amp;", "&");
-  }
-  async function signIn(page: Page, email: string, space: "/beta" | "/translate" = "/beta") {
-    await askLink(page, email);
-    await page.goto(await signInLink(email));
-    await page.getByRole("button", { name: "Sign in" }).click();
-    await page.waitForURL(`**${space}`);
-  }
-  return { box, mailTo, signInLink, inviteLink, signIn };
+  return { box, mailTo, linkTo };
 }
 
-export async function askLink(page: Page, email: string) {
-  await page.goto("/login");
+export async function fillLogin(page: Page, email: string, password = PASSWORD) {
   await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Send me a link" }).click();
-  await expect(page.getByRole("status")).toHaveText(NEUTRAL);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+}
+
+export async function signIn(page: Page, email: string, landing = "/beta") {
+  await page.goto("/login");
+  await fillLogin(page, email);
+  await page.waitForURL(`**${landing}`);
 }
 
 export async function adminPage(browser: Browser, path: string) {
   const page = await (await browser.newContext()).newPage();
-  await page.goto("/equipouet/login");
-  await page.getByPlaceholder("Email").fill(ADMIN.email);
-  await page.getByPlaceholder("Password").fill(ADMIN.password);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.goto("/login");
+  await fillLogin(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/equipouet");
   await page.goto(path);
   return page;
 }
 
 export async function addAccount(email: string) {
-  const { data } = await db.auth.admin.createUser({ email, email_confirm: true });
+  const { data } = await db.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
   return data.user!.id;
 }
 

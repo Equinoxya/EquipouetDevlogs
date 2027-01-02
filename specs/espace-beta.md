@@ -12,6 +12,8 @@ L'interface est en anglais, comme le reste du site.
 
 ### Invitation et connexion
 
+> **Remplacé** : l'invitation par mail et la connexion par lien ont laissé place aux comptes avec mot de passe. Voir `specs/comptes-invitation.md`.
+
 1. Dans l'admin, Equi saisit un mail et un pseudo. Le testeur est créé et reçoit un mail d'invitation dont le bouton le connecte directement : lien à usage unique, valable 1 h.
 2. Ensuite, ou si le lien de l'invitation n'est plus valable : sur `/login`, le testeur saisit son mail et reçoit un lien de connexion à usage unique, valable 1 h.
 3. Ce lien ouvre une page avec un bouton « Sign in ». La connexion se fait au clic sur le bouton, pas à l'ouverture de la page.

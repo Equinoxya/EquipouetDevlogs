@@ -31,15 +31,8 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
 
   const { pathname } = request.nextUrl;
-  const isAdminArea = pathname === "/equipouet" || pathname.startsWith("/equipouet/");
-  if (isAdminArea && pathname !== "/equipouet/login" && !data?.claims) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/equipouet/login";
-    return NextResponse.redirect(url);
-  }
-
-  const isMemberArea = ["/beta", "/translate"].some((path) => pathname === path || pathname.startsWith(`${path}/`));
-  if (isMemberArea && !data?.claims) {
+  const isPrivate = ["/equipouet", "/beta", "/translate"].some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  if (isPrivate && !data?.claims) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
@@ -47,5 +40,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/equipouet", "/equipouet/:path*", "/beta", "/beta/:path*", "/translate", "/translate/:path*"],
+  matcher: ["/equipouet", "/equipouet/:path*", "/beta", "/beta/:path*", "/translate", "/translate/:path*", "/login", "/join/:path*"],
 };
