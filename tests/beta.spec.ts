@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { supabaseEnv } from "./env";
-import { ADMIN, addTester, adminPage, askLink, db, publicClient, setup } from "./helpers";
+import { accept, ADMIN, addTester, adminPage, askLink, db, publicClient, setup } from "./helpers";
 
 // The numbers are the acceptance criteria of specs/espace-beta.md.
 
@@ -36,7 +36,7 @@ test("1. an invited tester gets the email and signs in without a password", asyn
   const link = await inviteLink("karlach@example.com", "beta");
   await page.goto(link);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/beta");
+  await accept(page, "beta");
   await expect(page.getByText("Nothing to test yet.")).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();
@@ -370,6 +370,7 @@ test("the admin can be a tester too, and deleting that tester keeps the admin ac
   await admin.getByRole("button", { name: "Invite" }).click();
   await expect(admin.getByRole("article")).toContainText("Equi");
   await admin.goto("/beta");
+  await accept(admin, "beta");
   await expect(admin.getByText("Nothing to test yet.")).toBeVisible();
 
   await admin.goto("/equipouet/beta/testers");

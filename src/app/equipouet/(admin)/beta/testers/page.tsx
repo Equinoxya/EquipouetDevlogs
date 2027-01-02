@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { ActionForm } from "@/components/ActionForm";
+import { AgreementStatus } from "@/components/AgreementStatus";
 import { requireAdmin } from "@/lib/auth";
 import { getTesters } from "@/lib/beta";
 import { formatDate } from "@/lib/posts";
@@ -44,6 +45,7 @@ async function Testers() {
             <span className="flex-1 text-sm text-muted">{t.email} · {formatDate(t.created_at)}</span>
             {!t.active && <span className="tag">No access</span>}
           </p>
+          <AgreementStatus space="beta" member={t} />
           <div className="flex flex-wrap items-start gap-3">
             {t.active && (
               <ActionForm action={resendInvite} className="space-y-2">

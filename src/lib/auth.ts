@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { AGREEMENTS, type Space } from "@/lib/agreements";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { LanguageStatus } from "@/lib/translate-labels";
@@ -15,31 +16,44 @@ export async function requireAdmin() {
   return { supabase, claims };
 }
 
+const MEMBERS = { beta: "testers", translate: "translators" } as const;
+
 // Ensures the user has access to a space, otherwise redirects. Checked in the database on every
 // page and action, so that removing access takes effect right away.
-async function requireMember<T>(table: "testers" | "translators", columns: string) {
+// Doesn't check the confidentiality agreement: only for the agreement itself and signing out.
+export async function requireMember<T = unknown>(space: Space, columns = "user_id") {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims.sub;
   if (!userId) redirect("/login");
   const admin = createAdminClient();
-  const { data: member, error } = await admin.from(table).select(columns).eq("user_id", userId).eq("active", true).maybeSingle();
+  const table = MEMBERS[space];
+  const { data: row, error } = await admin.from(table).select(`${columns}, agreement_version`).eq("user_id", userId).eq("active", true).maybeSingle();
   if (error) throw new Error(error.message);
-  if (!member) redirect("/login");
-  return { supabase, admin, member: member as T };
+  if (!row) redirect("/login");
+  const member = row as unknown as T & { agreement_version: number | null };
+  const agreed = member.agreement_version === AGREEMENTS[space].version;
+  return { supabase, admin, table, userId, member, agreed };
+}
+
+// Same, for someone who accepted the current agreement.
+async function requireAgreedMember<T>(space: Space, columns: string) {
+  const { supabase, admin, member, agreed } = await requireMember<T>(space, columns);
+  if (!agreed) redirect(`/${space}/agreement`);
+  return { supabase, admin, member };
 }
 
 export async function requireTester() {
-  const { member, ...rest } = await requireMember<{ user_id: string; pseudo: string }>("testers", "user_id, pseudo");
+  const { member, ...rest } = await requireAgreedMember<{ user_id: string; pseudo: string }>("beta", "user_id, pseudo");
   return { ...rest, tester: member };
 }
 
 export async function requireTranslator() {
-  const { member, ...rest } = await requireMember<{
+  const { member, ...rest } = await requireAgreedMember<{
     user_id: string;
     pseudo: string;
     languages: { id: string; name: string; status: LanguageStatus };
-  }>("translators", "user_id, pseudo, languages(id, name, status)");
+  }>("translate", "user_id, pseudo, languages(id, name, status)");
   return { ...rest, translator: member };
 }
 

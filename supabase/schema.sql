@@ -302,3 +302,11 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('translations', 'translations', false, 10485760, array['text/xml'])
 on conflict (id) do update set public = excluded.public,
   file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+-- ---------------------------------------------------------------------------
+-- Accord de confidentialité : dernière version acceptée et date (vide = pas encore accepté)
+-- ---------------------------------------------------------------------------
+alter table public.testers add column if not exists agreement_version integer;
+alter table public.testers add column if not exists agreed_at timestamptz;
+alter table public.translators add column if not exists agreement_version integer;
+alter table public.translators add column if not exists agreed_at timestamptz;

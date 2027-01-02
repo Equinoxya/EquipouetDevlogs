@@ -1,11 +1,12 @@
 import "server-only";
+import type { Agreed } from "@/lib/agreements";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SCREENSHOT_BUCKET, type BugStatus, type Severity } from "@/lib/beta-labels";
 
 // Reads for the beta space. The secret key bypasses RLS: call requireTester() or requireAdmin() first.
 
 export type BetaVersion = { id: string; number: string; notes: string; drive_url: string; created_at: string };
-export type Tester = { user_id: string; email: string; pseudo: string; active: boolean; created_at: string };
+export type Tester = { user_id: string; email: string; pseudo: string; active: boolean; created_at: string } & Agreed;
 export type BetaBug = {
   id: string;
   title: string;
@@ -35,7 +36,7 @@ export async function getVersions(): Promise<BetaVersion[]> {
 export async function getTesters(): Promise<Tester[]> {
   const { data, error } = await createAdminClient()
     .from("testers")
-    .select("user_id, email, pseudo, active, created_at")
+    .select("user_id, email, pseudo, active, created_at, agreement_version, agreed_at")
     .order("created_at");
   if (error) throw new Error(error.message);
   return data;

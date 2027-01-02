@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { after } from "next/server";
-import { requireTester } from "@/lib/auth";
+import { requireMember, requireTester } from "@/lib/auth";
 import { isSeverity, SCREENSHOT_BUCKET, SCREENSHOT_TYPES } from "@/lib/beta-labels";
 import { sendBugAlert } from "@/lib/email";
 import { DUPLICATE, field, isUuid, type FormState } from "@/lib/form";
@@ -82,7 +82,7 @@ export async function reportBug(formData: FormData): Promise<FormState> {
 }
 
 export async function leaveBeta() {
-  const { supabase } = await requireTester();
+  const { supabase } = await requireMember("beta");
   await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }

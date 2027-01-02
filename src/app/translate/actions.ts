@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
-import { requireTranslator } from "@/lib/auth";
+import { requireMember, requireTranslator } from "@/lib/auth";
 import { sendTranslationAlert } from "@/lib/email";
 import { DUPLICATE, field, isUuid, type FormState } from "@/lib/form";
 import { createXmlUpload, isUploaded } from "@/lib/translate";
@@ -69,7 +69,7 @@ export async function setLanguageStatus(formData: FormData): Promise<FormState> 
 }
 
 export async function leaveTranslate() {
-  const { supabase } = await requireTranslator();
+  const { supabase } = await requireMember("translate");
   await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }

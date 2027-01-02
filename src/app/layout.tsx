@@ -48,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <span className="flex gap-x-6 sm:ml-auto">
               <Link href="/privacy" className="text-muted hover:text-foreground">Privacy</Link>
               <Link href="/legal" className="text-muted hover:text-foreground">Legal notice</Link>
+              <Link href="/login" className="text-muted hover:text-foreground">Sign in</Link>
             </span>
           </div>
         </footer>

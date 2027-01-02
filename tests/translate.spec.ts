@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { supabaseEnv } from "./env";
-import { ADMIN, addAccount, addTester, adminPage, askLink, db, publicClient, setup } from "./helpers";
+import { accept, ADMIN, addAccount, addTester, adminPage, agreed, askLink, db, publicClient, setup } from "./helpers";
 
 // The numbers are the acceptance criteria of specs/espace-traducteurs.md.
 // Number 19 is the beta suite itself (beta.spec.ts).
@@ -20,7 +20,7 @@ async function addLanguage(name = "French", status = "not_started") {
 }
 async function addTranslator(languageId: string, email = "wyll@example.com", pseudo = "Wyll", id?: string) {
   const userId = id ?? (await addAccount(email));
-  await db.from("translators").insert({ user_id: userId, email, pseudo, language_id: languageId }).throwOnError();
+  await db.from("translators").insert({ user_id: userId, email, pseudo, language_id: languageId, ...agreed("translate") }).throwOnError();
   return { id: userId, email, pseudo };
 }
 async function store(kind: "source" | "translation", content: Buffer) {
@@ -60,7 +60,7 @@ test("1. an invited translator gets the email and signs in without a password", 
   // The button of the invitation signs in directly.
   await page.goto(await inviteLink("wyll@example.com", "translate"));
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/translate");
+  await accept(page, "translate");
   await expect(page.getByText("Nothing to translate yet.")).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.waitForURL("**/login");
@@ -107,7 +107,7 @@ test("a tester invited to translate lands in the translator space", async ({ bro
   await admin.getByRole("button", { name: "Invite" }).click();
   await page.goto(await inviteLink(tester.email, "translate"));
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/translate");
+  await accept(page, "translate");
 });
 
 test("a failed invitation can be sent again", async ({ browser }) => {
@@ -185,7 +185,7 @@ test("4 and 18. someone with both accesses switches space, and keeps one when th
   await expect(page.getByRole("link", { name: "Beta", exact: true })).toHaveCount(0);
 
   // The other way round.
-  await db.from("testers").insert({ user_id: tester.id, email: tester.email, pseudo: "Astarion" }).throwOnError();
+  await db.from("testers").insert({ user_id: tester.id, email: tester.email, pseudo: "Astarion", ...agreed("beta") }).throwOnError();
   await admin.goto("/equipouet/translations");
   await admin.getByRole("button", { name: "Delete" }).click();
   await expect(admin.getByText(tester.email)).toHaveCount(0);
