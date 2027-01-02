@@ -24,15 +24,6 @@ export type BetaBug = {
 const SCREENSHOT_URL_SECONDS = 60 * 60;
 const MAX_BUGS = 500;
 
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-export const isUuid = (v: string) => UUID.test(v);
-
-// FormData values can be File objects: only keep strings.
-export const field = (formData: FormData, key: string) => {
-  const v = formData.get(key);
-  return typeof v === "string" ? v.trim() : "";
-};
-
 // Newest first: the first one is the current version.
 export async function getVersions(): Promise<BetaVersion[]> {
   const { data, error } = await createAdminClient()

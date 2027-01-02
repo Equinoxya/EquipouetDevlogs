@@ -11,7 +11,7 @@ export default defineConfig({
   use: { baseURL: APP_URL },
   webServer: {
     command: "npm run build && npm start -- -p 3100",
-    url: `${APP_URL}/beta/login`,
+    url: `${APP_URL}/login`,
     timeout: 180_000,
     env: {
       NEXT_PUBLIC_SUPABASE_URL: supabase.url,

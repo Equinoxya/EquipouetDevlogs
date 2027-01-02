@@ -258,3 +258,82 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('beta', 'beta', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do update set public = excluded.public,
   file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+-- ---------------------------------------------------------------------------
+-- Espace traducteurs (voir specs/espace-traducteurs.md)
+-- RLS activée sans aucune policy : tout passe par le serveur (clé secrète).
+-- ---------------------------------------------------------------------------
+
+create table if not exists public.languages (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 1 and 40),
+  status text not null default 'not_started' check (status in ('not_started', 'in_progress', 'done')),
+  created_at timestamptz not null default now()
+);
+create unique index if not exists languages_name_idx on public.languages (lower(name));
+
+create table if not exists public.translators (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text not null unique,
+  pseudo text not null check (char_length(pseudo) between 1 and 40),
+  language_id uuid not null references public.languages(id),
+  active boolean not null default true,
+  login_sent_at timestamptz, -- au plus un lien de connexion par minute
+  created_at timestamptz not null default now()
+);
+create unique index if not exists translators_pseudo_idx on public.translators (lower(pseudo));
+-- Un seul traducteur actif par langue
+create unique index if not exists translators_active_language_idx on public.translators (language_id) where active;
+create index if not exists translators_language_idx on public.translators (language_id);
+
+-- Versions du fichier anglais. La dernière publiée est la version en cours.
+create table if not exists public.source_versions (
+  id uuid primary key default gen_random_uuid(),
+  number text not null unique check (char_length(number) between 1 and 40),
+  notes text not null default '' check (char_length(notes) <= 10000),
+  file_path text not null unique,
+  created_at timestamptz not null default now()
+);
+
+-- Fichiers envoyés, jamais écrasés. translator_id vide = traducteur supprimé ("Former translator").
+create table if not exists public.translation_files (
+  id uuid primary key,
+  language_id uuid not null references public.languages(id),
+  source_version_id uuid not null references public.source_versions(id),
+  translator_id uuid references public.translators(user_id) on delete set null,
+  file_path text not null unique,
+  created_at timestamptz not null default now()
+);
+create index if not exists translation_files_language_idx on public.translation_files (language_id, created_at desc);
+create index if not exists translation_files_source_idx on public.translation_files (source_version_id);
+create index if not exists translation_files_translator_idx on public.translation_files (translator_id);
+
+-- Une nouvelle version anglaise rouvre les langues terminées.
+create or replace function public.reopen_languages() returns trigger
+language plpgsql security invoker
+set search_path = ''
+as $$
+begin
+  update public.languages set status = 'in_progress' where status = 'done';
+  return new;
+end
+$$;
+create or replace trigger source_versions_reopen_languages
+  after insert on public.source_versions
+  for each row execute function public.reopen_languages();
+
+alter table public.languages enable row level security;
+alter table public.translators enable row level security;
+alter table public.source_versions enable row level security;
+alter table public.translation_files enable row level security;
+
+revoke all on public.languages, public.translators, public.source_versions, public.translation_files
+  from anon, authenticated;
+grant all on public.languages, public.translators, public.source_versions, public.translation_files
+  to service_role;
+
+-- Fichiers XML : bucket privé, aucune policy (liens temporaires créés par le serveur)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('translations', 'translations', false, 10485760, array['text/xml'])
+on conflict (id) do update set public = excluded.public,
+  file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;

@@ -1,44 +1,21 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { accountId, deleteUnusedAccount, trySend } from "@/lib/accounts";
 import { requireAdmin } from "@/lib/auth";
-import { field, getScenes, isUuid } from "@/lib/beta";
-import { isBugStatus, SCREENSHOT_BUCKET, type FormState } from "@/lib/beta-labels";
+import { getScenes } from "@/lib/beta";
+import { isBugStatus, SCREENSHOT_BUCKET } from "@/lib/beta-labels";
 import { sendBetaInvite } from "@/lib/email";
+import { DUPLICATE, field, isEmail, isUuid, type FormState } from "@/lib/form";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-const DUPLICATE = "23505";
-const EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
-
 // Testers
-
-async function invite(email: string, pseudo: string): Promise<string | null> {
-  try {
-    await sendBetaInvite(email, pseudo);
-    return null;
-  } catch (e) {
-    console.error("sendBetaInvite", e);
-    return e instanceof Error ? e.message : "unknown error";
-  }
-}
-
-// Supabase account of this address, created if needed.
-async function accountId(email: string): Promise<string> {
-  const { auth } = createAdminClient();
-  const { data, error } = await auth.admin.createUser({ email, email_confirm: true });
-  if (data.user) return data.user.id;
-  if (error?.code !== "email_exists") throw error ?? new Error("Account not created");
-  // The address already has an account (the admin's own, for example).
-  const { data: link, error: linkError } = await auth.admin.generateLink({ type: "magiclink", email });
-  if (linkError) throw linkError;
-  return link.user.id;
-}
 
 export async function inviteTester(formData: FormData): Promise<FormState> {
   await requireAdmin();
   const email = field(formData, "email").toLowerCase();
   const pseudo = field(formData, "pseudo");
-  if (!EMAIL.test(email) || email.length > 254) return { message: "Please enter a valid email address." };
+  if (!isEmail(email)) return { message: "Please enter a valid email address." };
   if (!pseudo || pseudo.length > 40) return { message: "Please enter a nickname (40 characters max)." };
 
   const admin = createAdminClient();
@@ -56,7 +33,7 @@ export async function inviteTester(formData: FormData): Promise<FormState> {
     return { message: "The tester couldn't be created, please try again." };
   }
 
-  const failure = await invite(email, pseudo);
+  const failure = await trySend(() => sendBetaInvite(email, pseudo));
   refresh();
   if (failure) return { message: `${pseudo} was added, but the email couldn't be sent (${failure}). Use "Resend invitation".` };
   return { ok: true, message: `${pseudo} is invited. Add ${email} to the Google Drive folder.` };
@@ -75,7 +52,7 @@ export async function resendInvite(formData: FormData): Promise<FormState> {
   await requireAdmin();
   const tester = await findTester(formData);
   if (!tester) return NOT_FOUND;
-  const failure = await invite(tester.email, tester.pseudo);
+  const failure = await trySend(() => sendBetaInvite(tester.email, tester.pseudo));
   return failure ? { message: `The email couldn't be sent (${failure}).` } : { ok: true, message: "Invitation sent." };
 }
 
@@ -97,16 +74,16 @@ export async function setTesterAccess(formData: FormData): Promise<FormState> {
 
 // Deletes the account, the email and the results. Bugs stay, under "Former tester".
 export async function deleteTester(formData: FormData): Promise<FormState> {
-  const { claims } = await requireAdmin();
+  await requireAdmin();
   const tester = await findTester(formData);
   if (!tester) return NOT_FOUND;
-  const admin = createAdminClient();
-  // The admin can be a tester too: keep the account, remove the tester only.
-  const { error } =
-    tester.user_id === claims.sub
-      ? await admin.from("testers").delete().eq("user_id", tester.user_id)
-      : await admin.auth.admin.deleteUser(tester.user_id);
+  const { error } = await createAdminClient().from("testers").delete().eq("user_id", tester.user_id);
   if (error) return { message: `Error: ${error.message}` };
+  try {
+    await deleteUnusedAccount(tester.user_id);
+  } catch (e) {
+    console.error("deleteTester", e);
+  }
   refresh();
   return { ok: true };
 }

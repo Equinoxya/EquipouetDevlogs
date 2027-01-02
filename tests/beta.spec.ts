@@ -1,45 +1,17 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { createClient } from "@supabase/supabase-js";
+import { expect, test, type Page } from "@playwright/test";
 import { supabaseEnv } from "./env";
-import { startMailbox } from "./mailbox";
+import { ADMIN, addTester, adminPage, askLink, db, publicClient, setup } from "./helpers";
 
 // The numbers are the acceptance criteria of specs/espace-beta.md.
 
-const { url, publishableKey, secretKey } = supabaseEnv();
-const db = createClient(url, secretKey, { auth: { persistSession: false } });
-const ADMIN = { email: "admin@example.com", password: "test-password-1" };
+const { url } = supabaseEnv();
+const { box, mailTo, signInLink, signIn } = setup();
 const DRIVE = "https://drive.google.com/drive/folders/test";
-const NEUTRAL = "If this address is invited, a sign-in link is on its way. Check your inbox.";
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
-
-let mailbox: ReturnType<typeof startMailbox>;
-
-test.beforeAll(() => {
-  mailbox = startMailbox();
-});
-test.afterAll(() => mailbox.close());
-
-test.beforeEach(async () => {
-  mailbox.mails.length = 0;
-  mailbox.attempts = 0;
-  mailbox.failing = false;
-  for (const [table, key] of [["beta_bugs", "id"], ["beta_results", "scene_id"], ["beta_versions", "id"], ["beta_scenes", "id"], ["testers", "user_id"]]) {
-    const { error } = await db.from(table).delete().not(key, "is", null);
-    expect(error).toBeNull();
-  }
-  const { data } = await db.auth.admin.listUsers();
-  for (const u of data.users) await db.auth.admin.deleteUser(u.id);
-  await db.auth.admin.createUser({ ...ADMIN, email_confirm: true, app_metadata: { role: "admin" } });
-});
 
 // Helpers
 
-async function addTester(email = "astarion@example.com", pseudo = "Astarion") {
-  const { data } = await db.auth.admin.createUser({ email, email_confirm: true });
-  await db.from("testers").insert({ user_id: data.user!.id, email, pseudo }).throwOnError();
-  return { id: data.user!.id, email, pseudo };
-}
 async function addVersion(number = "0.9", notes = "First **beta**") {
   const { data } = await db.from("beta_versions").insert({ number, notes, drive_url: DRIVE }).select("id").single().throwOnError();
   return data.id as string;
@@ -47,38 +19,6 @@ async function addVersion(number = "0.9", notes = "First **beta**") {
 async function addScene(title = "The ball", position = 1) {
   const { data } = await db.from("beta_scenes").insert({ title, position, instructions: "Dance with him." }).select("id").single().throwOnError();
   return data.id as string;
-}
-async function askLink(page: Page, email: string) {
-  await page.goto("/beta/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Send me a link" }).click();
-  await expect(page.getByRole("status")).toHaveText(NEUTRAL);
-}
-async function mailTo(email: string, containing = "") {
-  const find = () => mailbox.mails.findLast((m) => m.to === email && m.html.includes(containing));
-  await expect.poll(() => !!find()).toBe(true);
-  return find()!;
-}
-async function signInLink(email: string) {
-  const { html } = await mailTo(email, "/beta/login/confirm");
-  return html.match(/href="([^"]*\/beta\/login\/confirm[^"]*)"/)![1];
-}
-
-async function signIn(page: Page, email: string) {
-  await askLink(page, email);
-  await page.goto(await signInLink(email));
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/beta");
-}
-async function adminPage(browser: Browser, path: string) {
-  const page = await (await browser.newContext()).newPage();
-  await page.goto("/equipouet/login");
-  await page.getByPlaceholder("Email").fill(ADMIN.email);
-  await page.getByPlaceholder("Password").fill(ADMIN.password);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/equipouet");
-  await page.goto(path);
-  return page;
 }
 async function fillBug(page: Page, title = "He vanishes") {
   await page.getByLabel("Title").fill(title);
@@ -97,14 +37,14 @@ test("1. an invited tester gets the email and signs in without a password", asyn
   await expect(admin.getByRole("status")).toContainText("Karlach is invited");
 
   const invite = await mailTo("karlach@example.com");
-  expect(invite.html).toContain("/beta/login");
+  expect(invite.html).toContain("/login");
   await signIn(page, "karlach@example.com");
   await expect(page.getByText("Nothing to test yet.")).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();
-  await page.waitForURL("**/beta/login");
+  await page.waitForURL("**/login");
   await page.goto("/beta");
-  await expect(page).toHaveURL(/\/beta\/login$/);
+  await expect(page).toHaveURL(/\/login$/);
 });
 
 test("2 and 4. the link is used by the button only, and only once", async ({ page, request }) => {
@@ -123,7 +63,7 @@ test("2 and 4. the link is used by the button only, and only once", async ({ pag
   await expect(page.getByRole("status")).toHaveText("This link has expired or has already been used.");
   await expect(page.getByRole("link", { name: "Get a new link" })).toBeVisible();
   await page.goto("/beta");
-  await expect(page).toHaveURL(/\/beta\/login$/);
+  await expect(page).toHaveURL(/\/login$/);
 });
 
 test("3. unknown, removed and invited addresses get the same answer", async ({ page }) => {
@@ -139,15 +79,15 @@ test("3. unknown, removed and invited addresses get the same answer", async ({ p
   const other = await addTester("gale@example.com", "Gale");
   await askLink(page, other.email);
   await mailTo(other.email);
-  expect(mailbox.mails.map((m) => m.to)).toEqual([tester.email, other.email]);
+  expect(box.current.mails.map((m) => m.to)).toEqual([tester.email, other.email]);
 });
 
 test("a sign-in email that fails keeps the same answer and can be asked again right away", async ({ page }) => {
   const tester = await addTester();
-  mailbox.failing = true;
+  box.current.failing = true;
   await askLink(page, tester.email);
-  await expect.poll(async () => mailbox.attempts > 0 && (await db.from("testers").select("login_sent_at").single()).data?.login_sent_at).toBeNull();
-  mailbox.failing = false;
+  await expect.poll(async () => box.current.attempts > 0 && (await db.from("testers").select("login_sent_at").single()).data?.login_sent_at).toBeNull();
+  box.current.failing = false;
   await askLink(page, tester.email);
   await mailTo(tester.email);
 });
@@ -163,10 +103,10 @@ test("the admin sees duplicates and failed invitations", async ({ browser }) => 
   };
   await invite("astarion@example.com", "Other", "already invited");
   await invite("gale@example.com", "ASTARION", "already taken");
-  mailbox.failing = true;
+  box.current.failing = true;
   await invite("gale@example.com", "Gale", "the email couldn't be sent");
   await expect(admin.getByRole("article").filter({ hasText: "gale@example.com" })).toBeVisible();
-  mailbox.failing = false;
+  box.current.failing = false;
   await admin.getByRole("article").filter({ hasText: "gale@example.com" }).getByRole("button", { name: "Resend invitation" }).click();
   await mailTo("gale@example.com");
 });
@@ -178,7 +118,7 @@ test("5. nothing leaks without signing in", async ({ request }) => {
   for (const path of ["/beta", "/beta/bugs", "/beta/bugs/new"]) {
     const res = await request.get(path, { maxRedirects: 0 });
     expect(res.status()).toBe(307);
-    expect(res.headers().location).toContain("/beta/login");
+    expect(res.headers().location).toContain("/login");
     expect(await res.text()).not.toContain("drive.google.com");
   }
 });
@@ -194,11 +134,11 @@ test("6. removing access works on the next page and the next action", async ({ p
   await expect(admin.getByText("Remove astarion@example.com from the Google Drive folder too.")).toBeVisible();
 
   await page.getByRole("button", { name: "The ball: OK" }).click();
-  await page.waitForURL("**/beta/login");
+  await page.waitForURL("**/login");
   expect((await db.from("beta_results").select("*")).data).toEqual([]);
   expect(await (await page.request.get("/beta")).text()).not.toContain("drive.google.com");
   await page.goto("/beta");
-  await expect(page).toHaveURL(/\/beta\/login$/);
+  await expect(page).toHaveURL(/\/login$/);
 });
 
 test("7. a tester can't open the admin or run its actions", async ({ page, browser }) => {
@@ -235,9 +175,9 @@ test("8. the public key reads nothing, even with a tester's session", async ({ p
   await addVersion();
   await signIn(page, tester.email);
   const { data: link } = await db.auth.admin.generateLink({ type: "magiclink", email: tester.email });
-  const signedIn = createClient(url, publishableKey, { auth: { persistSession: false } });
+  const signedIn = publicClient();
   await signedIn.auth.verifyOtp({ type: "email", token_hash: link.properties!.hashed_token });
-  for (const client of [createClient(url, publishableKey, { auth: { persistSession: false } }), signedIn]) {
+  for (const client of [publicClient(), signedIn]) {
     for (const table of ["testers", "beta_versions", "beta_scenes", "beta_results", "beta_bugs", "beta_scene_counts"]) {
       const { data, error } = await client.from(table).select("*");
       expect(error?.code, table).toBe("42501");
@@ -364,14 +304,14 @@ test("13. a failed alert doesn't lose the bug", async ({ page }) => {
   const tester = await addTester();
   await addVersion();
   await signIn(page, tester.email);
-  mailbox.failing = true;
-  mailbox.attempts = 0;
+  box.current.failing = true;
+  box.current.attempts = 0;
   await page.goto("/beta/bugs/new");
   await fillBug(page);
   await page.getByRole("button", { name: "Send the bug" }).click();
   await page.waitForURL("**/beta/bugs");
   await expect(page.getByRole("article")).toContainText("He vanishes");
-  await expect.poll(() => mailbox.attempts).toBeGreaterThan(0);
+  await expect.poll(() => box.current.attempts).toBeGreaterThan(0);
 });
 
 test("14. a refused or failed screenshot keeps the text", async ({ page }) => {
@@ -448,7 +388,7 @@ test("16. deleting a tester erases the account and keeps the bugs", async ({ pag
   await expect(admin.getByRole("article")).toContainText("Former tester");
 
   await page.goto("/beta");
-  await expect(page).toHaveURL(/\/beta\/login$/);
+  await expect(page).toHaveURL(/\/login$/);
 });
 
 test("the admin can be a tester too, and deleting that tester keeps the admin account", async ({ browser }) => {

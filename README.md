@@ -39,9 +39,17 @@ Espace privé sur `/beta`, géré depuis l'onglet **Beta** de l'admin. Détail c
 
 Les mails des testeurs s'ajoutent et se retirent **à la main** dans le dossier Google Drive.
 
+## Espace traducteurs
+
+Espace privé sur `/translate`, géré depuis l'onglet **Translations** de l'admin. Détail complet : [specs/espace-traducteurs.md](specs/espace-traducteurs.md).
+
+**Mise en place (une seule fois)** : relancer `supabase/schema.sql` dans Supabase > SQL Editor **avant** de mettre le code en ligne, car la connexion des bêta testeurs lit aussi la table des traducteurs. Ensuite, publier le fichier XML anglais et inviter les traducteurs.
+
+La page de connexion `/login` est commune aux bêta testeurs et aux traducteurs.
+
 ## Tests
 
-Les tests fonctionnels couvrent l'espace bêta. Ils tournent sur un Supabase **local** (Docker nécessaire) et vident ses tables bêta. Aucun vrai mail n'est envoyé.
+Les tests fonctionnels couvrent les espaces bêta et traducteurs. Ils tournent sur un Supabase **local** (Docker nécessaire) et vident les tables de ces deux espaces. Aucun vrai mail n'est envoyé.
 
 1. `npx supabase init` puis `npx supabase start`, et coller `supabase/schema.sql` dans le Studio local.
 2. Renseigner `TEST_SUPABASE_PUBLISHABLE_KEY` et `TEST_SUPABASE_SECRET_KEY` avec les clés affichées (et `TEST_SUPABASE_URL` si l'adresse n'est pas `http://localhost:54321`).

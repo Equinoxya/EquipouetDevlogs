@@ -22,5 +22,3 @@ export const SCREENSHOT_TYPES: Record<string, string> = {
   "image/png": "png",
   "image/webp": "webp",
 };
-
-export type FormState = { ok?: boolean; message?: string };
