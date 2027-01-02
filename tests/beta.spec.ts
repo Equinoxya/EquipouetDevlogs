@@ -54,15 +54,19 @@ async function askLink(page: Page, email: string) {
   await page.getByRole("button", { name: "Send me a link" }).click();
   await expect(page.getByRole("status")).toHaveText(NEUTRAL);
 }
-async function mailTo(email: string) {
-  await expect.poll(() => mailbox.mails.some((m) => m.to === email)).toBe(true);
-  return mailbox.mails.findLast((m) => m.to === email)!;
+async function mailTo(email: string, containing = "") {
+  const find = () => mailbox.mails.findLast((m) => m.to === email && m.html.includes(containing));
+  await expect.poll(() => !!find()).toBe(true);
+  return find()!;
 }
-const linkIn = (html: string) => html.match(/href="([^"]*\/beta\/login\/confirm[^"]*)"/)![1];
+async function signInLink(email: string) {
+  const { html } = await mailTo(email, "/beta/login/confirm");
+  return html.match(/href="([^"]*\/beta\/login\/confirm[^"]*)"/)![1];
+}
 
 async function signIn(page: Page, email: string) {
   await askLink(page, email);
-  await page.goto(linkIn((await mailTo(email)).html));
+  await page.goto(await signInLink(email));
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("**/beta");
 }
@@ -106,7 +110,7 @@ test("1. an invited tester gets the email and signs in without a password", asyn
 test("2 and 4. the link is used by the button only, and only once", async ({ page, request }) => {
   const tester = await addTester();
   await askLink(page, tester.email);
-  const link = linkIn((await mailTo(tester.email)).html);
+  const link = await signInLink(tester.email);
   await request.get(link);
   await page.goto(link);
   await page.goto(link);
@@ -132,8 +136,10 @@ test("3. unknown, removed and invited addresses get the same answer", async ({ p
   await mailTo(tester.email);
   // Asking again within a minute sends nothing more.
   await askLink(page, tester.email);
-  await page.waitForTimeout(1000);
-  expect(mailbox.mails.map((m) => m.to)).toEqual([tester.email]);
+  const other = await addTester("gale@example.com", "Gale");
+  await askLink(page, other.email);
+  await mailTo(other.email);
+  expect(mailbox.mails.map((m) => m.to)).toEqual([tester.email, other.email]);
 });
 
 test("a sign-in email that fails keeps the same answer and can be asked again right away", async ({ page }) => {

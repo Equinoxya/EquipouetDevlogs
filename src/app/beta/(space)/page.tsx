@@ -49,8 +49,8 @@ async function Beta() {
                 <span className="tag">{result ? RESULTS[result] : "To test"}</span>
                 <form action={setSceneResult} className="flex gap-2">
                   <input type="hidden" name="scene_id" value={s.id} />
-                  <button name="result" value="ok" aria-label={`${s.title}: OK`} className="btn !px-4 !py-1.5 text-sm">OK</button>
-                  <button name="result" value="bug" aria-label={`${s.title}: Bug`} className="btn !px-4 !py-1.5 text-sm">Bug</button>
+                  <button type="submit" name="result" value="ok" aria-label={`${s.title}: OK`} className="btn !px-4 !py-1.5 text-sm">OK</button>
+                  <button type="submit" name="result" value="bug" aria-label={`${s.title}: Bug`} className="btn !px-4 !py-1.5 text-sm">Bug</button>
                 </form>
               </li>
             );

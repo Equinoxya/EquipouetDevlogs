@@ -33,7 +33,7 @@ async function Testers() {
             <input name="pseudo" required maxLength={40} className="field mt-1" />
           </label>
         </div>
-        <button className="btn btn-primary">Invite</button>
+        <button type="submit" className="btn btn-primary">Invite</button>
         <p className="text-xs text-muted">The other testers see the nickname, never the email. Add the address to the Google Drive folder yourself.</p>
       </ActionForm>
 
@@ -48,16 +48,16 @@ async function Testers() {
             {t.active && (
               <ActionForm action={resendInvite} className="space-y-2">
                 <input type="hidden" name="id" value={t.user_id} />
-                <button className={SMALL}>Resend invitation</button>
+                <button type="submit" className={SMALL}>Resend invitation</button>
               </ActionForm>
             )}
             <ActionForm action={setTesterAccess} className="space-y-2">
               <input type="hidden" name="id" value={t.user_id} />
-              <button name="active" value={String(!t.active)} className={SMALL}>{t.active ? "Remove access" : "Restore access"}</button>
+              <button type="submit" name="active" value={String(!t.active)} className={SMALL}>{t.active ? "Remove access" : "Restore access"}</button>
             </ActionForm>
             <ActionForm action={deleteTester} confirm={`Delete ${t.pseudo}? Their bugs stay. Remember to remove them from the Google Drive folder.`} className="space-y-2">
               <input type="hidden" name="id" value={t.user_id} />
-              <button className={`${SMALL} text-red-400`}>Delete</button>
+              <button type="submit" className={`${SMALL} text-red-400`}>Delete</button>
             </ActionForm>
           </div>
         </article>

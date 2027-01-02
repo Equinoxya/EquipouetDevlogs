@@ -15,7 +15,7 @@ export default function AdminBugsPage({ searchParams }: PageProps<"/equipouet/be
   );
 }
 
-async function Bugs({ searchParams }: Pick<PageProps<"/equipouet/beta/bugs">, "searchParams">) {
+async function Bugs({ searchParams }: Readonly<Pick<PageProps<"/equipouet/beta/bugs">, "searchParams">>) {
   await requireAdmin();
   const { status: raw } = await searchParams;
   const status = typeof raw === "string" && isBugStatus(raw) ? raw : undefined;
@@ -39,11 +39,11 @@ async function Bugs({ searchParams }: Pick<PageProps<"/equipouet/beta/bugs">, "s
               <span className="text-sm font-bold">Your reply</span>
               <textarea name="reply" maxLength={2000} rows={2} defaultValue={b.reply ?? ""} className="field mt-1" />
             </label>
-            <button className="btn btn-primary !px-4 !py-1.5 text-sm">Save</button>
+            <button type="submit" className="btn btn-primary !px-4 !py-1.5 text-sm">Save</button>
           </ActionForm>
           <ActionForm action={deleteBug} confirm="Delete this bug and its screenshot?" className="mt-3 space-y-2">
             <input type="hidden" name="id" value={b.id} />
-            <button className="btn !px-4 !py-1.5 text-sm text-red-400">Delete</button>
+            <button type="submit" className="btn !px-4 !py-1.5 text-sm text-red-400">Delete</button>
           </ActionForm>
         </BugCard>
       ))}

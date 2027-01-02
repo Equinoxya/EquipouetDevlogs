@@ -43,9 +43,9 @@ export function ActionForm({ action, children, className = "space-y-3", reset, c
     >
       <fieldset disabled={pending} className="space-y-3">{children}</fieldset>
       {state.message && (
-        <p role="status" className={`text-sm font-semibold ${state.ok ? "text-[var(--gold-bright)]" : "text-red-400"}`}>
+        <output className={`block text-sm font-semibold ${state.ok ? "text-[var(--gold-bright)]" : "text-red-400"}`}>
           {state.message}
-        </p>
+        </output>
       )}
     </form>
   );

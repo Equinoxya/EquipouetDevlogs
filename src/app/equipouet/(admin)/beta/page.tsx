@@ -55,8 +55,8 @@ async function VersionsAndScenes() {
                 <span className="tag">{bug} {bug === 1 ? "bug" : "bugs"}</span>
                 <form action={moveScene} className="flex gap-2">
                   <input type="hidden" name="id" value={s.id} />
-                  <button name="direction" value="up" disabled={i === 0} aria-label={`Move ${s.title} up`} className={SMALL}>↑</button>
-                  <button name="direction" value="down" disabled={i === scenes.length - 1} aria-label={`Move ${s.title} down`} className={SMALL}>↓</button>
+                  <button type="submit" name="direction" value="up" disabled={i === 0} aria-label={`Move ${s.title} up`} className={SMALL}>↑</button>
+                  <button type="submit" name="direction" value="down" disabled={i === scenes.length - 1} aria-label={`Move ${s.title} down`} className={SMALL}>↓</button>
                 </form>
                 <ArchiveButton scene={s} />
               </div>
@@ -88,7 +88,7 @@ function ArchiveButton({ scene }: Readonly<{ scene: BetaScene }>) {
   return (
     <form action={archiveScene}>
       <input type="hidden" name="id" value={scene.id} />
-      <button name="archived" value={String(!scene.archived)} className={SMALL}>{scene.archived ? "Restore" : "Archive"}</button>
+      <button type="submit" name="archived" value={String(!scene.archived)} className={SMALL}>{scene.archived ? "Restore" : "Archive"}</button>
     </form>
   );
 }
@@ -109,7 +109,7 @@ function VersionForm({ version }: Readonly<{ version?: BetaVersion }>) {
         <span className="text-sm font-bold">What&apos;s new (Markdown)</span>
         <textarea name="notes" maxLength={10000} rows={5} defaultValue={version?.notes} className="field mt-1" />
       </label>
-      <button className="btn btn-primary">{version ? "Save" : "Publish"}</button>
+      <button type="submit" className="btn btn-primary">{version ? "Save" : "Publish"}</button>
     </ActionForm>
   );
 }
@@ -126,7 +126,7 @@ function SceneForm({ scene }: Readonly<{ scene?: BetaScene }>) {
         <span className="text-sm font-bold">Instructions</span>
         <textarea name="instructions" maxLength={2000} rows={3} defaultValue={scene?.instructions} className="field mt-1" />
       </label>
-      <button className="btn btn-primary">{scene ? "Save" : "Add"}</button>
+      <button type="submit" className="btn btn-primary">{scene ? "Save" : "Add"}</button>
     </ActionForm>
   );
 }

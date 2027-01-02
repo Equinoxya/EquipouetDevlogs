@@ -8,7 +8,7 @@ export default function BetaLoginPage() {
       <p className="text-muted">Enter the email address you were invited with. You&apos;ll receive a link to sign in.</p>
       <ActionForm action={requestLoginLink}>
         <input name="email" type="email" required maxLength={254} placeholder="Email" aria-label="Email" autoComplete="email" className="field" />
-        <button className="btn btn-dark w-full">Send me a link</button>
+        <button type="submit" className="btn btn-dark w-full">Send me a link</button>
       </ActionForm>
     </div>
   );

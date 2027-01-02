@@ -13,6 +13,21 @@ type Props = Readonly<{
   sceneId?: string;
 }>;
 
+// Uploads straight to storage: Vercel limits the size of requests to the server.
+async function uploadScreenshot(file: File) {
+  try {
+    const upload = await createScreenshotUpload(file.type);
+    if (!upload) return null;
+    const { error } = await createClient()
+      .storage.from(SCREENSHOT_BUCKET)
+      .uploadToSignedUrl(upload.path, upload.token, file, { contentType: file.type });
+    return error ? null : upload.path;
+  } catch (error) {
+    unstable_rethrow(error); // access removed: back to the sign-in page
+    return null;
+  }
+}
+
 export function BugForm({ scenes, versions, sceneId = "" }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -20,21 +35,6 @@ export function BugForm({ scenes, versions, sceneId = "" }: Props) {
   const [uploadFailed, setUploadFailed] = useState(false);
   // Same id until the bug is saved, so that sending twice creates one bug only.
   const bugId = useRef<string | null>(null);
-
-  // Uploads straight to storage: Vercel limits the size of requests to the server.
-  async function uploadScreenshot(file: File) {
-    try {
-      const upload = await createScreenshotUpload(file.type);
-      if (!upload) return null;
-      const { error } = await createClient()
-        .storage.from(SCREENSHOT_BUCKET)
-        .uploadToSignedUrl(upload.path, upload.token, file, { contentType: file.type });
-      return error ? null : upload.path;
-    } catch (error) {
-      unstable_rethrow(error); // access removed: back to the sign-in page
-      return null;
-    }
-  }
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

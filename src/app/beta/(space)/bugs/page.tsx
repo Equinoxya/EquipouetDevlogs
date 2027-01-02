@@ -13,7 +13,7 @@ export default function BetaBugsPage({ searchParams }: PageProps<"/beta/bugs">) 
   );
 }
 
-async function Bugs({ searchParams }: Pick<PageProps<"/beta/bugs">, "searchParams">) {
+async function Bugs({ searchParams }: Readonly<Pick<PageProps<"/beta/bugs">, "searchParams">>) {
   await requireTester();
   const { status: raw } = await searchParams;
   const status = typeof raw === "string" && isBugStatus(raw) ? raw : undefined;

@@ -18,12 +18,12 @@ export default function ConfirmLoginPage({ searchParams }: PageProps<"/beta/logi
   );
 }
 
-async function ConfirmForm({ searchParams }: Pick<PageProps<"/beta/login/confirm">, "searchParams">) {
+async function ConfirmForm({ searchParams }: Readonly<Pick<PageProps<"/beta/login/confirm">, "searchParams">>) {
   const { token_hash } = await searchParams;
   return (
     <ActionForm action={confirmLogin}>
       <input type="hidden" name="token_hash" value={typeof token_hash === "string" ? token_hash : ""} />
-      <button className="btn btn-primary w-full">Sign in</button>
+      <button type="submit" className="btn btn-primary w-full">Sign in</button>
     </ActionForm>
   );
 }

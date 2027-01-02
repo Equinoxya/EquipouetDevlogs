@@ -268,12 +268,14 @@ type BugAlert = {
 
 export function bugAlertHtml(bug: BugAlert) {
   const preview = bug.description.length > 500 ? `${bug.description.slice(0, 500)}…` : bug.description;
+  const severity = SEVERITIES[bug.severity];
+  const bugUrl = `${siteUrl()}/equipouet/beta/bugs#bug-${bug.id}`;
   return layout(
     `${h1(escape(bug.title))}
-<p style="margin:0 0 16px;color:${C.muted}"><strong style="color:${C.goldBright}">${SEVERITIES[bug.severity]}</strong> · ${escape(bug.scene)} · version ${escape(bug.version)} · by ${escape(bug.pseudo)}</p>
+<p style="margin:0 0 16px;color:${C.muted}"><strong style="color:${C.goldBright}">${severity}</strong> · ${escape(bug.scene)} · version ${escape(bug.version)} · by ${escape(bug.pseudo)}</p>
 <p style="margin:0 0 16px;white-space:pre-line">${escape(preview)}</p>
-${button(`${siteUrl()}/equipouet/beta/bugs#bug-${bug.id}`, "Open the bug")}`,
-    { preheader: `${SEVERITIES[bug.severity]} bug reported by ${bug.pseudo}.` },
+${button(bugUrl, "Open the bug")}`,
+    { preheader: `${severity} bug reported by ${bug.pseudo}.` },
   );
 }
 

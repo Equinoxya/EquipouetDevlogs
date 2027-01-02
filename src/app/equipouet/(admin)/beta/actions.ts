@@ -8,7 +8,7 @@ import { sendBetaInvite } from "@/lib/email";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const DUPLICATE = "23505";
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 
 // Testers
 

@@ -11,7 +11,7 @@ export default function BetaSpaceLayout({ children }: LayoutProps<"/beta">) {
         <Link href="/beta/bugs" className="text-muted hover:text-foreground">Bugs</Link>
         <Link href="/beta/bugs/new" className="text-muted hover:text-foreground">Report a bug</Link>
         <form action={leaveBeta} className="ml-auto">
-          <button className="btn !px-4 !py-1.5 text-sm">Sign out</button>
+          <button type="submit" className="btn !px-4 !py-1.5 text-sm">Sign out</button>
         </form>
       </div>
       <Suspense fallback={<p>Loading…</p>}>
@@ -21,7 +21,7 @@ export default function BetaSpaceLayout({ children }: LayoutProps<"/beta">) {
   );
 }
 
-async function Guard({ children }: { children: React.ReactNode }) {
+async function Guard({ children }: Readonly<{ children: React.ReactNode }>) {
   await requireTester();
   return <>{children}</>;
 }

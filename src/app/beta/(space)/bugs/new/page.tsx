@@ -11,7 +11,7 @@ export default function NewBugPage({ searchParams }: PageProps<"/beta/bugs/new">
   );
 }
 
-async function NewBug({ searchParams }: Pick<PageProps<"/beta/bugs/new">, "searchParams">) {
+async function NewBug({ searchParams }: Readonly<Pick<PageProps<"/beta/bugs/new">, "searchParams">>) {
   await requireTester();
   const [{ scene }, scenes, versions] = await Promise.all([searchParams, getScenes(), getVersions()]);
   if (!versions.length) return <p className="card px-5 py-6 text-muted">Nothing to test yet.</p>;
