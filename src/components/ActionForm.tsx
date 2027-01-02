@@ -40,7 +40,12 @@ export function ActionForm({ action, children, className = "space-y-3", reset, c
           setState(result);
           if (result.ok && reset) form.reset();
           // Passwords are always typed again.
-          if (!result.ok) form.querySelectorAll<HTMLInputElement>("input[type=password]").forEach((input) => (input.value = ""));
+          if (!result.ok) {
+            form.querySelectorAll<HTMLInputElement>("input[type=password]").forEach((input) => {
+              input.value = "";
+              input.dispatchEvent(new Event("input", { bubbles: true })); // updates the password checklist
+            });
+          }
         });
       }}
     >
