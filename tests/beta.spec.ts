@@ -6,7 +6,7 @@ import { ADMIN, addTester, adminPage, askLink, db, publicClient, setup } from ".
 // The numbers are the acceptance criteria of specs/espace-beta.md.
 
 const { url } = supabaseEnv();
-const { box, mailTo, signInLink, signIn } = setup();
+const { box, mailTo, signInLink, inviteLink, signIn } = setup();
 const DRIVE = "https://drive.google.com/drive/folders/test";
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 
@@ -36,15 +36,32 @@ test("1. an invited tester gets the email and signs in without a password", asyn
   await admin.getByRole("button", { name: "Invite" }).click();
   await expect(admin.getByRole("status")).toContainText("Karlach is invited");
 
-  const invite = await mailTo("karlach@example.com");
-  expect(invite.html).toContain("/login");
-  await signIn(page, "karlach@example.com");
+  // The button of the invitation signs in directly.
+  const link = await inviteLink("karlach@example.com", "beta");
+  await page.goto(link);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/beta");
   await expect(page.getByText("Nothing to test yet.")).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.waitForURL("**/login");
   await page.goto("/beta");
   await expect(page).toHaveURL(/\/login$/);
+
+  // Used or expired: the sign-in page sends a new link.
+  await page.goto(link);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("status")).toHaveText("This link has expired or has already been used.");
+  await page.getByRole("link", { name: "Get a new link" }).click();
+  await signIn(page, "karlach@example.com");
+
+  // "Resend invitation" gives a new working link.
+  box.current.mails.length = 0;
+  await admin.getByRole("button", { name: "Resend invitation" }).click();
+  await page.context().clearCookies();
+  await page.goto(await inviteLink("karlach@example.com", "beta"));
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/beta");
 });
 
 test("2 and 4. the link is used by the button only, and only once", async ({ page, request }) => {

@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { accountId, deleteUnusedAccount, trySend } from "@/lib/accounts";
+import { accountId, deleteUnusedAccount, signInUrl, trySend } from "@/lib/accounts";
 import { requireAdmin } from "@/lib/auth";
 import { getScenes } from "@/lib/beta";
 import { isBugStatus, SCREENSHOT_BUCKET } from "@/lib/beta-labels";
@@ -33,7 +33,7 @@ export async function inviteTester(formData: FormData): Promise<FormState> {
     return { message: "The tester couldn't be created, please try again." };
   }
 
-  const failure = await trySend(() => sendBetaInvite(email, pseudo));
+  const failure = await trySend(async () => sendBetaInvite(email, pseudo, await signInUrl(email, "beta")));
   refresh();
   if (failure) return { message: `${pseudo} was added, but the email couldn't be sent (${failure}). Use "Resend invitation".` };
   return { ok: true, message: `${pseudo} is invited. Add ${email} to the Google Drive folder.` };
@@ -52,7 +52,7 @@ export async function resendInvite(formData: FormData): Promise<FormState> {
   await requireAdmin();
   const tester = await findTester(formData);
   if (!tester) return NOT_FOUND;
-  const failure = await trySend(() => sendBetaInvite(tester.email, tester.pseudo));
+  const failure = await trySend(async () => sendBetaInvite(tester.email, tester.pseudo, await signInUrl(tester.email, "beta")));
   return failure ? { message: `The email couldn't be sent (${failure}).` } : { ok: true, message: "Invitation sent." };
 }
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { siteUrl } from "@/lib/posts";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Sign-in accounts of the invited people. Someone can be a tester and a translator with one account.
@@ -13,6 +14,16 @@ export async function accountId(email: string): Promise<string> {
   const { data: link, error: linkError } = await auth.admin.generateLink({ type: "magiclink", email });
   if (linkError) throw linkError;
   return link.user.id;
+}
+
+// One-time sign-in link, valid for one hour. A new link replaces the previous one.
+// "space" is the space to open for someone who has both.
+export async function signInUrl(email: string, space?: "beta" | "translate"): Promise<string> {
+  const { data, error } = await createAdminClient().auth.admin.generateLink({ type: "magiclink", email });
+  if (error) throw error;
+  const params = new URLSearchParams({ token_hash: data.properties.hashed_token });
+  if (space) params.set("space", space);
+  return `${siteUrl()}/login/confirm?${params}`;
 }
 
 // Deletes the account, unless it still gives access to another space or to the admin area.

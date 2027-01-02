@@ -2,10 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import { signInUrl } from "@/lib/accounts";
 import { spacesOf } from "@/lib/auth";
 import { sendLogin } from "@/lib/email";
 import { field, type FormState } from "@/lib/form";
-import { siteUrl } from "@/lib/posts";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -43,9 +43,7 @@ async function sendLoginLink(email: string) {
   if (!taken.length) return;
 
   try {
-    const { data, error: linkError } = await admin.auth.admin.generateLink({ type: "magiclink", email });
-    if (linkError) throw linkError;
-    await sendLogin(email, `${siteUrl()}/login/confirm?token_hash=${data.properties.hashed_token}`);
+    await sendLogin(email, await signInUrl(email));
   } catch (e) {
     console.error("sendLoginLink", e);
     // Nothing was sent: let them try again right away.
@@ -58,5 +56,6 @@ export async function confirmLogin(formData: FormData): Promise<FormState> {
   const { data, error } = await supabase.auth.verifyOtp({ type: "email", token_hash: field(formData, "token_hash") });
   if (error || !data.user) return { message: "This link has expired or has already been used." };
   const { tester, translator } = await spacesOf(data.user.id);
-  redirect(translator && !tester ? "/translate" : "/beta");
+  const translateFirst = !tester || field(formData, "space") === "translate";
+  redirect(translator && translateFirst ? "/translate" : "/beta");
 }

@@ -8,7 +8,7 @@ import { ADMIN, addAccount, addTester, adminPage, askLink, db, publicClient, set
 // Number 19 is the beta suite itself (beta.spec.ts).
 
 const { url } = supabaseEnv();
-const { box, mailTo, signInLink, signIn } = setup();
+const { box, mailTo, signInLink, inviteLink, signIn } = setup();
 const xml = (text: string) => Buffer.from(`<?xml version="1.0" encoding="utf-8"?>\n<contentList><content contentuid="h1" version="1">${text}</content></contentList>`);
 const ENGLISH = xml("You came back.");
 
@@ -57,7 +57,10 @@ test("1. an invited translator gets the email and signs in without a password", 
   await expect(admin.getByRole("status")).toHaveText("Wyll is invited.");
   expect((await mailTo("wyll@example.com")).html).toContain("French");
 
-  await signIn(page, "wyll@example.com", "/translate");
+  // The button of the invitation signs in directly.
+  await page.goto(await inviteLink("wyll@example.com", "translate"));
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/translate");
   await expect(page.getByText("Nothing to translate yet.")).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.waitForURL("**/login");
@@ -93,6 +96,18 @@ test("2. a language has one active translator, whatever the order of the request
   await card.getByRole("button", { name: "Restore access" }).click();
   await expect(card.getByRole("status")).toHaveText("French now has another translator.");
   expect((await db.from("languages").select("name")).data).toEqual([{ name: "French" }]);
+});
+
+test("a tester invited to translate lands in the translator space", async ({ browser, page }) => {
+  const tester = await addTester();
+  const admin = await adminPage(browser, "/equipouet/translations");
+  await admin.getByLabel("Email").fill(tester.email);
+  await admin.getByLabel("Nickname").fill(tester.pseudo);
+  await admin.getByLabel("Language", { exact: true }).fill("French");
+  await admin.getByRole("button", { name: "Invite" }).click();
+  await page.goto(await inviteLink(tester.email, "translate"));
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/translate");
 });
 
 test("a failed invitation can be sent again", async ({ browser }) => {
