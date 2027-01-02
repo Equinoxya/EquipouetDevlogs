@@ -12,9 +12,9 @@ L'interface est en anglais, comme le reste du site. Cette spec s'appuie sur l'es
 
 ### Invitation et connexion
 
-1. Dans l'admin, Equi saisit un mail, un pseudo et une langue. Le traducteur reçoit un mail d'invitation avec un lien vers `/login`. Ce lien n'expire pas.
+1. Dans l'admin, Equi saisit un mail, un pseudo et une langue. Le traducteur reçoit un mail d'invitation dont le bouton le connecte directement à son espace : lien à usage unique, valable 1 h. Passé ce délai, il demande un nouveau lien sur `/login`.
 2. La connexion est la même que pour la bêta : lien à usage unique reçu par mail, valable 1 h, confirmé par un bouton « Sign in ».
-3. Après connexion : un traducteur arrive sur `/translate`, un testeur sur `/beta`. Une personne qui a les deux accès arrive sur `/beta`, et un lien permet de passer d'un espace à l'autre.
+3. Après connexion : un traducteur arrive sur `/translate`, un testeur sur `/beta`. Une personne qui a les deux accès arrive sur `/beta` (ou sur `/translate` depuis son invitation de traducteur), et un lien permet de passer d'un espace à l'autre.
 
 ### Espace traducteur (`/translate`)
 

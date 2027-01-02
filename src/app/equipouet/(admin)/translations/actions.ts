@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { accountId, deleteUnusedAccount, trySend } from "@/lib/accounts";
+import { accountId, deleteUnusedAccount, signInUrl, trySend } from "@/lib/accounts";
 import { requireAdmin } from "@/lib/auth";
 import { sendTranslatorInvite } from "@/lib/email";
 import { DUPLICATE, field, isEmail, isUuid, type FormState } from "@/lib/form";
@@ -100,7 +100,7 @@ export async function inviteTranslator(formData: FormData): Promise<FormState> {
     return { message: "The translator couldn't be created, please try again." };
   }
 
-  const failure = await trySend(() => sendTranslatorInvite(email, pseudo, language));
+  const failure = await trySend(async () => sendTranslatorInvite(email, pseudo, language, await signInUrl(email, "translate")));
   refresh();
   if (failure) return { message: `${pseudo} was added, but the email couldn't be sent (${failure}). Use "Resend invitation".` };
   return { ok: true, message: `${pseudo} is invited.` };
@@ -115,7 +115,9 @@ export async function resendTranslatorInvite(formData: FormData): Promise<FormSt
   await requireAdmin();
   const translator = await findTranslator(formData);
   if (!translator) return NOT_FOUND;
-  const failure = await trySend(() => sendTranslatorInvite(translator.email, translator.pseudo, translator.languages.name));
+  const failure = await trySend(async () =>
+    sendTranslatorInvite(translator.email, translator.pseudo, translator.languages.name, await signInUrl(translator.email, "translate")),
+  );
   return failure ? { message: `The email couldn't be sent (${failure}).` } : { ok: true, message: "Invitation sent." };
 }
 

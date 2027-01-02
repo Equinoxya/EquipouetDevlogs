@@ -44,8 +44,13 @@ export function setup() {
     return find()!;
   }
   async function signInLink(email: string) {
-    const { html } = await mailTo(email, "/login/confirm");
+    const { html } = await mailTo(email, "Your sign-in link");
     return html.match(/href="([^"]*\/login\/confirm[^"]*)"/)![1];
+  }
+  // Link of the last invitation (the sign-in email has no "space").
+  async function inviteLink(email: string, space: "beta" | "translate") {
+    const { html } = await mailTo(email, `space=${space}`);
+    return html.match(/href="([^"]*\/login\/confirm[^"]*)"/)![1].replaceAll("&amp;", "&");
   }
   async function signIn(page: Page, email: string, space: "/beta" | "/translate" = "/beta") {
     await askLink(page, email);
@@ -53,7 +58,7 @@ export function setup() {
     await page.getByRole("button", { name: "Sign in" }).click();
     await page.waitForURL(`**${space}`);
   }
-  return { box, mailTo, signInLink, signIn };
+  return { box, mailTo, signInLink, inviteLink, signIn };
 }
 
 export async function askLink(page: Page, email: string) {

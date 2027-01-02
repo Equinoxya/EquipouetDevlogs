@@ -7,7 +7,7 @@ import { confirmLogin } from "../actions";
 export default function ConfirmLoginPage({ searchParams }: PageProps<"/login/confirm">) {
   return (
     <div className="card mx-auto mt-12 max-w-sm space-y-4 p-8 text-center">
-      <h1 className="text-2xl font-bold">Welcome back</h1>
+      <h1 className="text-2xl font-bold">Welcome</h1>
       <Suspense>
         <ConfirmForm searchParams={searchParams} />
       </Suspense>
@@ -19,10 +19,11 @@ export default function ConfirmLoginPage({ searchParams }: PageProps<"/login/con
 }
 
 async function ConfirmForm({ searchParams }: Readonly<Pick<PageProps<"/login/confirm">, "searchParams">>) {
-  const { token_hash } = await searchParams;
+  const { token_hash, space } = await searchParams;
   return (
     <ActionForm action={confirmLogin}>
       <input type="hidden" name="token_hash" value={typeof token_hash === "string" ? token_hash : ""} />
+      <input type="hidden" name="space" value={typeof space === "string" ? space : ""} />
       <button type="submit" className="btn btn-primary w-full">Sign in</button>
     </ActionForm>
   );
