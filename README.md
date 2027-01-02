@@ -35,7 +35,7 @@ Espace privé sur `/beta`, géré depuis l'onglet **Beta** de l'admin. Détail c
 
 1. Coller `supabase/schema.sql` dans Supabase > SQL Editor (le script peut être relancé sans risque).
 2. Dans Supabase > Authentication, désactiver les inscriptions publiques et vérifier que les liens par mail expirent au bout de 3600 secondes.
-3. Dans l'admin : publier une version avec son lien Google Drive, puis inviter les testeurs.
+3. Dans l'admin : publier une version avec son lien Google Drive, puis créer les invitations des testeurs.
 
 Les mails des testeurs s'ajoutent et se retirent **à la main** dans le dossier Google Drive.
 
@@ -43,9 +43,19 @@ Les mails des testeurs s'ajoutent et se retirent **à la main** dans le dossier 
 
 Espace privé sur `/translate`, géré depuis l'onglet **Translations** de l'admin. Détail complet : [specs/espace-traducteurs.md](specs/espace-traducteurs.md).
 
-**Mise en place (une seule fois)** : relancer `supabase/schema.sql` dans Supabase > SQL Editor **avant** de mettre le code en ligne, car la connexion des bêta testeurs lit aussi la table des traducteurs. Ensuite, publier le fichier XML anglais et inviter les traducteurs.
+**Mise en place (une seule fois)** : relancer `supabase/schema.sql` dans Supabase > SQL Editor **avant** de mettre le code en ligne, car la connexion des bêta testeurs lit aussi la table des traducteurs. Ensuite, publier le fichier XML anglais et créer les invitations des traducteurs.
 
-La page de connexion `/login` est commune aux bêta testeurs et aux traducteurs. Elle est accessible par le lien « Sign in » en bas du site, et contient un lien vers l'admin.
+## Comptes et invitations
+
+Personne ne peut s'inscrire sans invitation. Détail complet : [specs/comptes-invitation.md](specs/comptes-invitation.md).
+
+1. Dans l'admin (**Beta > Testers** ou **Translations**), créer un lien d'invitation et le copier : il ne s'affiche qu'une fois, marche une fois et expire au bout de 7 jours.
+2. L'envoyer en message privé. La personne crée son compte, confirme son mail, puis accepte l'accord de confidentialité.
+3. Tout le monde se connecte ensuite sur `/login`, admin comprise, et arrive dans son espace.
+
+Supabase hashe les mots de passe : ils ne sont ni lisibles ni enregistrés dans nos tables.
+
+**Mise en place** : relancer `supabase/schema.sql` dans Supabase > SQL Editor **avant** de mettre le code en ligne, et garder les inscriptions publiques désactivées dans Supabase > Authentication.
 
 ## Accord de confidentialité
 
@@ -56,8 +66,8 @@ Les testeurs et les traducteurs acceptent un texte avant d'accéder à leur espa
 
 ## Tests
 
-Les tests fonctionnels couvrent les espaces bêta et traducteurs. Ils tournent sur un Supabase **local** (Docker nécessaire) et vident les tables de ces deux espaces. Aucun vrai mail n'est envoyé.
+Les tests fonctionnels couvrent les comptes et les espaces bêta et traducteurs. Ils tournent sur un Supabase **local** (Docker nécessaire) et vident leurs tables. Aucun vrai mail n'est envoyé.
 
-1. `npx supabase init` puis `npx supabase start`, et coller `supabase/schema.sql` dans le Studio local.
+1. `npx supabase init`, augmenter `sign_in_sign_ups` et `token_verifications` (3000) dans la configuration créée, car les tests se connectent souvent. Puis `npx supabase start`, et coller `supabase/schema.sql` dans le Studio local.
 2. Renseigner `TEST_SUPABASE_PUBLISHABLE_KEY` et `TEST_SUPABASE_SECRET_KEY` avec les clés affichées (et `TEST_SUPABASE_URL` si l'adresse n'est pas `http://localhost:54321`).
 3. `npx playwright install chromium`, puis `npm test`.

@@ -2,6 +2,7 @@
 
 import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
+import { CopyLink } from "@/components/CopyLink";
 import type { FormState } from "@/lib/form";
 
 type Props = Readonly<{
@@ -38,6 +39,8 @@ export function ActionForm({ action, children, className = "space-y-3", reset, c
           }
           setState(result);
           if (result.ok && reset) form.reset();
+          // Passwords are always typed again.
+          if (!result.ok) form.querySelectorAll<HTMLInputElement>("input[type=password]").forEach((input) => (input.value = ""));
         });
       }}
     >
@@ -47,6 +50,7 @@ export function ActionForm({ action, children, className = "space-y-3", reset, c
           {state.message}
         </output>
       )}
+      {state.link && <CopyLink key={state.link} url={state.link} />}
     </form>
   );
 }

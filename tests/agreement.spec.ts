@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { AGREEMENTS } from "../src/lib/agreements";
-import { accept, addAccount, addTester, adminPage, agreed, db, setup } from "./helpers";
+import { accept, addAccount, addTester, adminPage, agreed, db, setup, signIn } from "./helpers";
 
 // The numbers are the acceptance criteria of specs/accord-confidentialite.md.
 // Number 10 is the two other suites (beta.spec.ts and translate.spec.ts).
 
-const { signIn } = setup();
+setup();
 const DRIVE = "https://drive.google.com/drive/folders/test";
 const NONE = {};
 const SPACES = [
@@ -27,7 +27,7 @@ async function addVersion() {
 }
 // Signs in someone who still has to accept: they land on the agreement.
 async function signInPending(page: Page, email: string, space: "beta" | "translate") {
-  await signIn(page, email, `/${space}/agreement` as "/beta");
+  await signIn(page, email, `/${space}/agreement`);
 }
 const saved = async (table: string) =>
   (await db.from(table).select("agreement_version, agreed_at").single().throwOnError()).data as { agreement_version: number | null; agreed_at: string | null };

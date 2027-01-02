@@ -13,6 +13,7 @@ export type Translator = {
   user_id: string;
   email: string;
   pseudo: string;
+  network: string | null;
   active: boolean;
   created_at: string;
   languages: { id: string; name: string };
@@ -63,7 +64,7 @@ export async function getLanguages(): Promise<Language[]> {
 export async function getTranslators(): Promise<Translator[]> {
   const { data, error } = await createAdminClient()
     .from("translators")
-    .select("user_id, email, pseudo, active, created_at, agreement_version, agreed_at, languages(id, name)")
+    .select("user_id, email, pseudo, network, active, created_at, agreement_version, agreed_at, languages(id, name)")
     .order("created_at");
   if (error) throw new Error(error.message);
   return data as unknown as Translator[];

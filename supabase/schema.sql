@@ -180,7 +180,6 @@ create table if not exists public.testers (
   email text not null unique,
   pseudo text not null check (char_length(pseudo) between 1 and 40),
   active boolean not null default true,
-  login_sent_at timestamptz, -- au plus un lien de connexion par minute
   created_at timestamptz not null default now()
 );
 create unique index if not exists testers_pseudo_idx on public.testers (lower(pseudo));
@@ -243,7 +242,6 @@ create table if not exists public.translators (
   pseudo text not null check (char_length(pseudo) between 1 and 40),
   language_id uuid not null references public.languages(id),
   active boolean not null default true,
-  login_sent_at timestamptz, -- au plus un lien de connexion par minute
   created_at timestamptz not null default now()
 );
 create unique index if not exists translators_pseudo_idx on public.translators (lower(pseudo));
@@ -310,3 +308,99 @@ alter table public.testers add column if not exists agreement_version integer;
 alter table public.testers add column if not exists agreed_at timestamptz;
 alter table public.translators add column if not exists agreement_version integer;
 alter table public.translators add column if not exists agreed_at timestamptz;
+
+-- ---------------------------------------------------------------------------
+-- Comptes sur invitation
+-- ---------------------------------------------------------------------------
+-- Réseau où Equi connaît la personne (Discord, Bluesky...)
+alter table public.testers add column if not exists network text check (char_length(network) between 1 and 40);
+alter table public.translators add column if not exists network text check (char_length(network) between 1 and 40);
+
+-- Le lien n'est jamais enregistré, seulement son empreinte.
+create table if not exists public.invitations (
+  id uuid primary key default gen_random_uuid(),
+  token_hash text not null unique,
+  space text not null check (space in ('beta', 'translate')),
+  note text not null default '' check (char_length(note) <= 100),
+  expires_at timestamptz not null default now() + interval '7 days',
+  used_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+-- Essais de connexion et dernier mail envoyé, par empreinte d'adresse.
+create table if not exists public.login_attempts (
+  email_hash text primary key,
+  failures integer not null default 0,
+  blocked_until timestamptz,
+  mail_sent_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.invitations enable row level security;
+alter table public.login_attempts enable row level security;
+revoke all on public.invitations, public.login_attempts from anon, authenticated;
+grant all on public.invitations, public.login_attempts to service_role;
+
+-- Utilise l'invitation et ouvre l'accès en une seule fois : en cas d'erreur, rien n'est gardé.
+-- Renvoie l'espace ouvert, ou null si l'invitation n'est plus valable.
+create or replace function public.use_invitation(
+  p_token_hash text, p_user_id uuid, p_email text, p_pseudo text, p_network text, p_language text
+) returns text language plpgsql set search_path = '' as $$
+declare
+  v_space text;
+  v_language uuid;
+begin
+  update public.invitations set used_at = now()
+    where token_hash = p_token_hash and used_at is null and expires_at > now()
+    returning space into v_space;
+  if v_space = 'beta' then
+    insert into public.testers (user_id, email, pseudo, network) values (p_user_id, p_email, p_pseudo, p_network);
+  elsif v_space = 'translate' then
+    insert into public.languages (name) values (p_language) on conflict (lower(name)) do nothing;
+    select id into v_language from public.languages where lower(name) = lower(p_language);
+    insert into public.translators (user_id, email, pseudo, network, language_id)
+      values (p_user_id, p_email, p_pseudo, p_network, v_language);
+  end if;
+  return v_space;
+end $$;
+
+-- Compte un essai de connexion avant de vérifier le mot de passe. Faux si l'adresse est bloquée.
+-- Le 10e essai de suite bloque les suivants pendant 15 minutes. Une connexion réussie remet à zéro.
+create or replace function public.take_login_attempt(p_email_hash text)
+returns boolean language plpgsql set search_path = '' as $$
+declare
+  v_row public.login_attempts;
+begin
+  delete from public.login_attempts where updated_at < now() - interval '30 days';
+  insert into public.login_attempts (email_hash) values (p_email_hash) on conflict do nothing;
+  select * into v_row from public.login_attempts where email_hash = p_email_hash for update;
+  if v_row.blocked_until > now() then return false; end if;
+  if v_row.blocked_until is not null then v_row.failures := 0; end if;
+  update public.login_attempts set
+    failures = v_row.failures + 1,
+    blocked_until = case when v_row.failures + 1 >= 10 then now() + interval '15 minutes' end,
+    updated_at = now()
+    where email_hash = p_email_hash;
+  return true;
+end $$;
+
+-- Au plus un mail par minute et par adresse. Faux s'il faut attendre.
+create or replace function public.take_mail_slot(p_email_hash text)
+returns boolean language plpgsql set search_path = '' as $$
+begin
+  insert into public.login_attempts as a (email_hash, mail_sent_at) values (p_email_hash, now())
+    on conflict (email_hash) do update set mail_sent_at = now(), updated_at = now()
+    where a.mail_sent_at is null or a.mail_sent_at < now() - interval '1 minute';
+  return found;
+end $$;
+
+-- Comptes dont le mail n'est pas confirmé (la table auth.users n'est pas lisible par l'API).
+create or replace function public.unconfirmed_accounts()
+returns setof uuid language sql stable security definer set search_path = '' as $$
+  select id from auth.users where email_confirmed_at is null
+$$;
+
+revoke execute on function public.use_invitation, public.take_login_attempt, public.take_mail_slot, public.unconfirmed_accounts
+  from public, anon, authenticated;
+grant execute on function public.use_invitation, public.take_login_attempt, public.take_mail_slot, public.unconfirmed_accounts
+  to service_role;

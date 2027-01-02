@@ -5,14 +5,16 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { LanguageStatus } from "@/lib/translate-labels";
 
+type WithRole = { app_metadata?: object };
+const isAdmin = (user: WithRole) => (user.app_metadata as { role?: string } | undefined)?.role === "admin";
+
 // Ensures the user is the admin (app_metadata.role = 'admin'), otherwise redirects.
 export async function requireAdmin() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
-  if (!claims) redirect("/equipouet/login");
-  const role = (claims.app_metadata as { role?: string } | undefined)?.role;
-  if (role !== "admin") redirect("/equipouet/login?error=not-admin");
+  if (!claims) redirect("/login");
+  if (!isAdmin(claims)) redirect("/login");
   return { supabase, claims };
 }
 
@@ -67,4 +69,12 @@ export async function spacesOf(userId: string) {
   };
   const [tester, translator] = await Promise.all([has("testers"), has("translators")]);
   return { tester, translator };
+}
+
+// Where someone lands after signing in. Null when the account has no access left.
+export async function homeOf(userId: string, user: WithRole) {
+  if (isAdmin(user)) return "/equipouet";
+  const { tester, translator } = await spacesOf(userId);
+  if (tester) return "/beta";
+  return translator ? "/translate" : null;
 }
