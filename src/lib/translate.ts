@@ -1,4 +1,5 @@
 import "server-only";
+import type { Agreed } from "@/lib/agreements";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { slugify } from "@/lib/slugify";
 import { TRANSLATIONS_BUCKET, XML_MAX_BYTES, XML_TYPE, type LanguageStatus } from "@/lib/translate-labels";
@@ -15,7 +16,7 @@ export type Translator = {
   active: boolean;
   created_at: string;
   languages: { id: string; name: string };
-};
+} & Agreed;
 
 const DOWNLOAD_URL_SECONDS = 60;
 const PATH = /^(source|translation)\/[0-9a-f-]{36}\.xml$/;
@@ -62,7 +63,7 @@ export async function getLanguages(): Promise<Language[]> {
 export async function getTranslators(): Promise<Translator[]> {
   const { data, error } = await createAdminClient()
     .from("translators")
-    .select("user_id, email, pseudo, active, created_at, languages(id, name)")
+    .select("user_id, email, pseudo, active, created_at, agreement_version, agreed_at, languages(id, name)")
     .order("created_at");
   if (error) throw new Error(error.message);
   return data as unknown as Translator[];

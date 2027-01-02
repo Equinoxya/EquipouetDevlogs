@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
+import { AGREEMENTS, type Space } from "../src/lib/agreements";
 import { supabaseEnv } from "./env";
 import { startMailbox } from "./mailbox";
 
@@ -82,8 +83,18 @@ export async function addAccount(email: string) {
   return data.user!.id;
 }
 
-export async function addTester(email = "astarion@example.com", pseudo = "Astarion") {
+// Columns of someone who accepted the current agreement.
+export const agreed = (space: Space) => ({ agreement_version: AGREEMENTS[space].version, agreed_at: new Date().toISOString() });
+
+export async function accept(page: Page, space: Space) {
+  await page.waitForURL(`**/${space}/agreement`);
+  await page.getByLabel("I have read these rules").check();
+  await page.getByRole("button", { name: "Accept and continue" }).click();
+  await page.waitForURL(`**/${space}`);
+}
+
+export async function addTester(email = "astarion@example.com", pseudo = "Astarion", agreement: object = agreed("beta")) {
   const id = await addAccount(email);
-  await db.from("testers").insert({ user_id: id, email, pseudo }).throwOnError();
+  await db.from("testers").insert({ user_id: id, email, pseudo, ...agreement }).throwOnError();
   return { id, email, pseudo };
 }

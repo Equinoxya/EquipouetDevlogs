@@ -47,6 +47,13 @@ Espace privé sur `/translate`, géré depuis l'onglet **Translations** de l'adm
 
 La page de connexion `/login` est commune aux bêta testeurs et aux traducteurs. Elle est accessible par le lien « Sign in » en bas du site, et contient un lien vers l'admin.
 
+## Accord de confidentialité
+
+Les testeurs et les traducteurs acceptent un texte avant d'accéder à leur espace. L'admin affiche qui a accepté, et quand. Détail complet : [specs/accord-confidentialite.md](specs/accord-confidentialite.md).
+
+- **Mise en place** : relancer `supabase/schema.sql` dans Supabase > SQL Editor **avant** de mettre le code en ligne, sinon les deux espaces ne s'ouvrent plus.
+- **Changer un texte** : modifier `src/lib/agreements.ts` et augmenter son numéro `version`. Tout le monde devra l'accepter à nouveau.
+
 ## Tests
 
 Les tests fonctionnels couvrent les espaces bêta et traducteurs. Ils tournent sur un Supabase **local** (Docker nécessaire) et vident les tables de ces deux espaces. Aucun vrai mail n'est envoyé.

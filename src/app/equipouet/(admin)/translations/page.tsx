@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { ActionForm } from "@/components/ActionForm";
+import { AgreementStatus } from "@/components/AgreementStatus";
 import { FileList } from "@/components/translate/FileList";
 import { XmlForm } from "@/components/translate/XmlForm";
 import { requireAdmin } from "@/lib/auth";
@@ -139,6 +140,7 @@ function TranslatorCard({ translator: t }: Readonly<{ translator: Translator }>)
         <span className="flex-1 text-sm text-muted">{t.languages.name} · {t.email} · {formatDate(t.created_at)}</span>
         {!t.active && <span className="tag">No access</span>}
       </p>
+      <AgreementStatus space="translate" member={t} />
       <div className="flex flex-wrap items-start gap-3">
         {t.active && (
           <ActionForm action={resendTranslatorInvite} className="space-y-2">

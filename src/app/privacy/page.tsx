@@ -40,12 +40,12 @@ export default function PrivacyPage() {
           </p>
           <p>
             <strong>If you are a beta tester</strong>, the site stores the email address and nickname you were
-            invited with, your sign-in dates, and the bugs you report with their
+            invited with, your sign-in dates, the version of the confidentiality agreement you accepted and when, and the bugs you report with their
             screenshots. The other testers see your nickname, your bugs and your screenshots, never your email.
           </p>
           <p>
             <strong>If you are a translator</strong>, the site stores the email address and nickname you were
-            invited with, your language, your sign-in dates and the files you send. Someone who takes over your
+            invited with, your language, your sign-in dates, the version of the confidentiality agreement you accepted and when, and the files you send. Someone who takes over your
             language sees your nickname and your files, never your email.
           </p>
           <p>
@@ -74,7 +74,7 @@ export default function PrivacyPage() {
             <li>Comments: as long as the post is online, or until you ask for them to be removed.</li>
             <li>Likes: as long as the post is online, or until you remove them.</li>
             <li>
-              Beta testers: until you leave the beta or ask for deletion. Your account, email and results are
+              Beta testers: until you leave the beta or ask for deletion. Your account and email are
               then deleted. Your bug reports stay, without your nickname, unless you ask for them to be removed.
             </li>
             <li>

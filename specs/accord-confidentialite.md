@@ -1,6 +1,6 @@
 # Accord de confidentialité
 
-Statut : à valider
+Statut : validée
 
 ## Objectif
 
