@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ActionForm } from "@/components/beta/ActionForm";
+import { ActionForm } from "@/components/ActionForm";
 import { BugCard } from "@/components/beta/BugCard";
 import { BugFilter } from "@/components/beta/BugFilter";
 import { requireAdmin } from "@/lib/auth";

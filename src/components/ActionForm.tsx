@@ -2,7 +2,7 @@
 
 import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
-import type { FormState } from "@/lib/beta-labels";
+import type { FormState } from "@/lib/form";
 
 type Props = Readonly<{
   action: (formData: FormData) => Promise<FormState>;

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ActionForm } from "@/components/beta/ActionForm";
+import { ActionForm } from "@/components/ActionForm";
 import { requireAdmin } from "@/lib/auth";
 import { getSceneCounts, getScenes, getVersions, type BetaScene, type BetaVersion } from "@/lib/beta";
 import { formatDate } from "@/lib/posts";

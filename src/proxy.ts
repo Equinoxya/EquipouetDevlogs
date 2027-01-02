@@ -38,15 +38,14 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const isBetaArea = pathname === "/beta" || pathname.startsWith("/beta/");
-  const isBetaLogin = pathname === "/beta/login" || pathname.startsWith("/beta/login/");
-  if (isBetaArea && !isBetaLogin && !data?.claims) {
-    return NextResponse.redirect(new URL("/beta/login", request.url));
+  const isMemberArea = ["/beta", "/translate"].some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  if (isMemberArea && !data?.claims) {
+    return NextResponse.redirect(new URL("/login", request.url));
   }
 
   return response;
 }
 
 export const config = {
-  matcher: ["/equipouet", "/equipouet/:path*", "/beta", "/beta/:path*"],
+  matcher: ["/equipouet", "/equipouet/:path*", "/beta", "/beta/:path*", "/translate", "/translate/:path*"],
 };

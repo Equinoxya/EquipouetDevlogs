@@ -4,13 +4,13 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { requireTester } from "@/lib/auth";
-import { field, getVersions, isUuid } from "@/lib/beta";
-import { isSeverity, SCREENSHOT_BUCKET, SCREENSHOT_TYPES, type FormState } from "@/lib/beta-labels";
+import { getVersions } from "@/lib/beta";
+import { isSeverity, SCREENSHOT_BUCKET, SCREENSHOT_TYPES } from "@/lib/beta-labels";
 import { sendBugAlert } from "@/lib/email";
+import { DUPLICATE, field, isUuid, type FormState } from "@/lib/form";
 import { site } from "@/content/site";
 
 const SCREENSHOT_PATH = /^[0-9a-f-]{36}\.(jpg|png|webp)$/;
-const DUPLICATE = "23505";
 
 export async function setSceneResult(formData: FormData) {
   const { admin, tester } = await requireTester();
@@ -113,5 +113,5 @@ export async function reportBug(formData: FormData): Promise<FormState> {
 export async function leaveBeta() {
   const { supabase } = await requireTester();
   await supabase.auth.signOut({ scope: "local" });
-  redirect("/beta/login");
+  redirect("/login");
 }

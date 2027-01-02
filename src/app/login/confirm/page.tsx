@@ -1,24 +1,24 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ActionForm } from "@/components/beta/ActionForm";
+import { ActionForm } from "@/components/ActionForm";
 import { confirmLogin } from "../actions";
 
 // Opening the page doesn't use the link: some mailboxes open links on their own.
-export default function ConfirmLoginPage({ searchParams }: PageProps<"/beta/login/confirm">) {
+export default function ConfirmLoginPage({ searchParams }: PageProps<"/login/confirm">) {
   return (
     <div className="card mx-auto mt-12 max-w-sm space-y-4 p-8 text-center">
-      <h1 className="text-2xl font-bold">Beta testers</h1>
+      <h1 className="text-2xl font-bold">Welcome back</h1>
       <Suspense>
         <ConfirmForm searchParams={searchParams} />
       </Suspense>
       <p className="text-sm">
-        <Link href="/beta/login" className="text-muted underline hover:text-foreground">Get a new link</Link>
+        <Link href="/login" className="text-muted underline hover:text-foreground">Get a new link</Link>
       </p>
     </div>
   );
 }
 
-async function ConfirmForm({ searchParams }: Readonly<Pick<PageProps<"/beta/login/confirm">, "searchParams">>) {
+async function ConfirmForm({ searchParams }: Readonly<Pick<PageProps<"/login/confirm">, "searchParams">>) {
   const { token_hash } = await searchParams;
   return (
     <ActionForm action={confirmLogin}>

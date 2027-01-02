@@ -1,6 +1,6 @@
 # Espace traducteurs
 
-Statut : à valider
+Statut : validée
 
 ## Objectif
 

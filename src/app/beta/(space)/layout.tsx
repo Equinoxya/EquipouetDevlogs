@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { requireTester } from "@/lib/auth";
+import { requireTester, spacesOf } from "@/lib/auth";
 import { leaveBeta } from "../actions";
 
 export default function BetaSpaceLayout({ children }: LayoutProps<"/beta">) {
@@ -10,6 +10,9 @@ export default function BetaSpaceLayout({ children }: LayoutProps<"/beta">) {
         <Link href="/beta" className="font-black">Beta</Link>
         <Link href="/beta/bugs" className="text-muted hover:text-foreground">Bugs</Link>
         <Link href="/beta/bugs/new" className="text-muted hover:text-foreground">Report a bug</Link>
+        <Suspense>
+          <TranslateLink />
+        </Suspense>
         <form action={leaveBeta} className="ml-auto">
           <button type="submit" className="btn !px-4 !py-1.5 text-sm">Sign out</button>
         </form>
@@ -24,4 +27,10 @@ export default function BetaSpaceLayout({ children }: LayoutProps<"/beta">) {
 async function Guard({ children }: Readonly<{ children: React.ReactNode }>) {
   await requireTester();
   return <>{children}</>;
+}
+
+async function TranslateLink() {
+  const { tester } = await requireTester();
+  const { translator } = await spacesOf(tester.user_id);
+  return translator && <Link href="/translate" className="text-muted hover:text-foreground">Translate</Link>;
 }

@@ -240,19 +240,19 @@ export function betaInviteHtml(pseudo: string) {
     `${h1("You're invited to the beta")}
 <p style="margin:0 0 16px">Hi ${escape(pseudo)}, you can now test Gortash Romance before everyone else: download the mod, follow the scenes to test and report bugs.</p>
 <p style="margin:0 0 16px">No password needed: enter this email address on the sign-in page and you'll receive a link.</p>
-${button(`${siteUrl()}/beta/login`, "Open the beta space")}
+${button(`${siteUrl()}/login`, "Open the beta space")}
 <p style="margin:16px 0 0;font-size:13px;color:${C.muted}">The mod is on Google Drive: you need a Google account that ${escape(site.name)} has added to the folder.</p>`,
     { preheader: "Your access to the Gortash Romance beta." },
   );
 }
 
-export function betaLoginHtml(url: string) {
+export function loginHtml(url: string) {
   return layout(
     `${h1("Your sign-in link")}
-<p style="margin:0 0 16px">Use this link to open the beta space. It works once and expires in one hour.</p>
+<p style="margin:0 0 16px">Use this link to open your space. It works once and expires in one hour.</p>
 ${button(url, "Sign in")}
 <p style="margin:16px 0 0;font-size:13px;color:${C.muted}">If you didn't ask for this, just ignore this email.</p>`,
-    { preheader: "Sign in to the beta space." },
+    { preheader: "One click to sign in." },
   );
 }
 
@@ -287,8 +287,38 @@ async function send(to: string, subject: string, html: string) {
 export const sendBetaInvite = (email: string, pseudo: string) =>
   send(email, "You're invited to the Gortash Romance beta", betaInviteHtml(pseudo));
 
-export const sendBetaLogin = (email: string, url: string) =>
-  send(email, "Your sign-in link for the beta", betaLoginHtml(url));
+export const sendLogin = (email: string, url: string) =>
+  send(email, "Your sign-in link", loginHtml(url));
 
 export const sendBugAlert = (to: string, bug: BugAlert) =>
   send(to, `[${SEVERITIES[bug.severity]}] ${bug.title}`, bugAlertHtml(bug));
+
+// Translator space
+
+export function translatorInviteHtml(pseudo: string, language: string) {
+  return layout(
+    `${h1("You're invited to translate")}
+<p style="margin:0 0 16px">Hi ${escape(pseudo)}, you can now translate Gortash Romance into <strong style="color:${C.goldBright}">${escape(language)}</strong>: download the English texts, send your file and share your progress.</p>
+<p style="margin:0 0 16px">No password needed: enter this email address on the sign-in page and you'll receive a link.</p>
+${button(`${siteUrl()}/login`, "Open the translator space")}`,
+    { preheader: "Your access to the Gortash Romance translations." },
+  );
+}
+
+type TranslationAlert = { languageId: string; language: string; pseudo: string; version: string };
+
+export function translationAlertHtml({ languageId, language, pseudo, version }: TranslationAlert) {
+  const url = `${siteUrl()}/equipouet/translations#language-${languageId}`;
+  return layout(
+    `${h1(`New ${escape(language)} file`)}
+<p style="margin:0 0 16px">${escape(pseudo)} sent a translation based on the English version ${escape(version)}.</p>
+${button(url, "Open the translations")}`,
+    { preheader: `${pseudo} sent a file.` },
+  );
+}
+
+export const sendTranslatorInvite = (email: string, pseudo: string, language: string) =>
+  send(email, "You're invited to translate Gortash Romance", translatorInviteHtml(pseudo, language));
+
+export const sendTranslationAlert = (to: string, alert: TranslationAlert) =>
+  send(to, `New ${alert.language} translation file`, translationAlertHtml(alert));

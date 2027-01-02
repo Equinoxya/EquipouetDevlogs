@@ -4,6 +4,13 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // The sign-in page used to be for beta testers only. Links in old emails still work.
+  async redirects() {
+    return [
+      { source: "/beta/login", destination: "/login", permanent: true },
+      { source: "/beta/login/confirm", destination: "/login/confirm", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

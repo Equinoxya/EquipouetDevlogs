@@ -44,6 +44,11 @@ export default function PrivacyPage() {
             screenshots. The other testers see your nickname, your bugs and your screenshots, never your email.
           </p>
           <p>
+            <strong>If you are a translator</strong>, the site stores the email address and nickname you were
+            invited with, your language, your sign-in dates and the files you send. Someone who takes over your
+            language sees your nickname and your files, never your email.
+          </p>
+          <p>
             <strong>If you just read the site</strong>, nothing is stored about you. There are no
             analytics, no ads and no tracking cookies.
           </p>
@@ -58,8 +63,8 @@ export default function PrivacyPage() {
             you choose to post one, and what to write in it.
           </p>
           <p>
-            Beta testers&apos; data is used only to run the beta: signing in, following the tests and fixing
-            bugs. The legal basis is your consent: you agree to take part, and you can stop at any time.
+            Beta testers&apos; and translators&apos; data is used only to run the beta and the translations:
+            signing in, following the progress, fixing bugs and adding the translations to the mod. The legal basis is your consent: you agree to take part, and you can stop at any time.
           </p>
 
           <h2>How long it is kept</h2>
@@ -72,12 +77,16 @@ export default function PrivacyPage() {
               Beta testers: until you leave the beta or ask for deletion. Your account, email and results are
               then deleted. Your bug reports stay, without your nickname, unless you ask for them to be removed.
             </li>
+            <li>
+              Translators: until you leave or ask for deletion. Your account and email are then deleted. Your
+              files stay, without your nickname, unless you ask for them to be removed.
+            </li>
           </ul>
 
           <h2>Who processes it</h2>
           <p>Your data is never sold or shared. It is handled by these services, only to run the site:</p>
           <ul>
-            <li><strong>Supabase</strong>: database, sign-in and bug screenshots (servers in London, UK).</li>
+            <li><strong>Supabase</strong>: database, sign-in, bug screenshots and translation files (servers in London, UK).</li>
             <li><strong>Resend</strong>: sending the emails (United States).</li>
             <li><strong>Vercel</strong>: hosting the site (United States).</li>
             <li><strong>Google Drive</strong>: sharing the mod with beta testers, through their Google account (United States).</li>
@@ -89,7 +98,7 @@ export default function PrivacyPage() {
 
           <h2>Cookies</h2>
           <p>
-            The only cookies are the ones that keep the site owner and the beta testers signed in. They are
+            The only cookies are the ones that keep the site owner, the beta testers and the translators signed in. They are
             strictly necessary and never set for other visitors, so there is no cookie banner.
           </p>
           <p>
