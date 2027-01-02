@@ -1,6 +1,6 @@
 # Espace bêta testeurs
 
-Statut : à valider
+Statut : validée
 
 ## Objectif
 
@@ -67,7 +67,7 @@ Toutes les scènes repassent à « à tester ». Les résultats des versions pr�
 
 ## Choix technique retenu
 
-**Option A : table `testers` et mails Resend.** Un accès retiré est bloqué tout de suite, et les mails gardent le design du site. Aucune nouvelle dépendance.
+**Option A : table `testers` et mails Resend.** Un accès retiré est bloqué tout de suite, et les mails gardent le design du site. Aucune nouvelle dépendance dans le site (Playwright est ajouté pour les tests seulement).
 
 - **Comptes** : Supabase Auth, sans inscription publique. Le lien est créé côté serveur avec la clé secrète, puis envoyé par Resend.
 - **Accès** : `requireTester()` vérifie la table `testers` à chaque page et à chaque action. L'admin garde `requireAdmin()`.

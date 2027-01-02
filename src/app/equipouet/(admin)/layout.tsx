@@ -10,6 +10,7 @@ export default function AdminLayout({ children }: LayoutProps<"/equipouet">) {
         <Link href="/equipouet" className="font-black">Admin</Link>
         <Link href="/equipouet/new" className="text-muted hover:text-foreground">New post</Link>
         <Link href="/equipouet/comments" className="text-muted hover:text-foreground">Comments</Link>
+        <Link href="/equipouet/beta" className="text-muted hover:text-foreground">Beta</Link>
         <form action={logout} className="ml-auto">
           <button className="btn !px-4 !py-1.5 text-sm">Sign out</button>
         </form>

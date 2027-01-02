@@ -26,3 +26,23 @@ On y suit l'avancée du mod : l'écriture, le script, les bugs et les petites vi
 - **Resend** pour les mails aux abonnés
 - **Bluesky** (`@atproto/api`) pour le partage automatique
 - **Vercel** pour l'hébergement et les tâches planifiées
+
+## Espace bêta testeurs
+
+Espace privé sur `/beta`, géré depuis l'onglet **Beta** de l'admin. Détail complet : [specs/espace-beta.md](specs/espace-beta.md).
+
+**Mise en place (une seule fois)**
+
+1. Coller `supabase/schema.sql` dans Supabase > SQL Editor (le script peut être relancé sans risque).
+2. Dans Supabase > Authentication, désactiver les inscriptions publiques et vérifier que les liens par mail expirent au bout de 3600 secondes.
+3. Dans l'admin : publier une version avec son lien Google Drive, ajouter les scènes, puis inviter les testeurs.
+
+Les mails des testeurs s'ajoutent et se retirent **à la main** dans le dossier Google Drive.
+
+## Tests
+
+Les tests fonctionnels couvrent l'espace bêta. Ils tournent sur un Supabase **local** (Docker nécessaire) et vident ses tables bêta. Aucun vrai mail n'est envoyé.
+
+1. `npx supabase init` puis `npx supabase start`, et coller `supabase/schema.sql` dans le Studio local.
+2. Renseigner `TEST_SUPABASE_PUBLISHABLE_KEY` et `TEST_SUPABASE_SECRET_KEY` avec les clés affichées (et `TEST_SUPABASE_URL` si l'adresse n'est pas `http://localhost:54321`).
+3. `npx playwright install chromium`, puis `npm test`.

@@ -9,7 +9,7 @@ export default function PrivacyPage() {
     <div className="mx-auto max-w-3xl px-4 py-10">
       <article className="card p-6 sm:p-10">
         <h1 className="text-3xl font-bold tracking-tight">Privacy policy</h1>
-        <p className="mt-2 text-sm text-muted">Last updated: December 21, 2026</p>
+        <p className="mt-2 text-sm text-muted">Last updated: January 2, 2027</p>
 
         <div className="prose mt-8">
           <p>
@@ -39,6 +39,11 @@ export default function PrivacyPage() {
             for each post, so your likes can&apos;t be linked together or to you.
           </p>
           <p>
+            <strong>If you are a beta tester</strong>, the site stores the email address and nickname you were
+            invited with, your sign-in dates, your result for each scene, and the bugs you report with their
+            screenshots. The other testers see your nickname, your bugs and your screenshots, never your email.
+          </p>
+          <p>
             <strong>If you just read the site</strong>, nothing is stored about you. There are no
             analytics, no ads and no tracking cookies.
           </p>
@@ -52,6 +57,10 @@ export default function PrivacyPage() {
             Comments are published so readers can discuss the posts. The legal basis is your consent:
             you choose to post one, and what to write in it.
           </p>
+          <p>
+            Beta testers&apos; data is used only to run the beta: signing in, following the tests and fixing
+            bugs. The legal basis is your consent: you agree to take part, and you can stop at any time.
+          </p>
 
           <h2>How long it is kept</h2>
           <ul>
@@ -59,14 +68,19 @@ export default function PrivacyPage() {
             <li>Subscriptions never confirmed: deleted automatically after 7 days.</li>
             <li>Comments: as long as the post is online, or until you ask for them to be removed.</li>
             <li>Likes: as long as the post is online, or until you remove them.</li>
+            <li>
+              Beta testers: until you leave the beta or ask for deletion. Your account, email and results are
+              then deleted. Your bug reports stay, without your nickname, unless you ask for them to be removed.
+            </li>
           </ul>
 
           <h2>Who processes it</h2>
           <p>Your data is never sold or shared. It is handled by these services, only to run the site:</p>
           <ul>
-            <li><strong>Supabase</strong>: database (servers in London, UK).</li>
+            <li><strong>Supabase</strong>: database, sign-in and bug screenshots (servers in London, UK).</li>
             <li><strong>Resend</strong>: sending the emails (United States).</li>
             <li><strong>Vercel</strong>: hosting the site (United States).</li>
+            <li><strong>Google Drive</strong>: sharing the mod with beta testers, through their Google account (United States).</li>
           </ul>
           <p>
             Transfers outside the EU are covered by the European Commission&apos;s standard contractual
@@ -75,8 +89,8 @@ export default function PrivacyPage() {
 
           <h2>Cookies</h2>
           <p>
-            The only cookies are the ones that keep the site owner signed in to the admin area. They are
-            strictly necessary and never set for visitors, so there is no cookie banner.
+            The only cookies are the ones that keep the site owner and the beta testers signed in. They are
+            strictly necessary and never set for other visitors, so there is no cookie banner.
           </p>
           <p>
             If you like a post, your browser remembers it in its local storage. This is only used to show
