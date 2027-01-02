@@ -169,3 +169,92 @@ alter table public.likes enable row level security;
 -- Aucune policy : lecture et écriture passent par le serveur (clé secrète).
 revoke all on public.likes from anon, authenticated;
 grant all on public.likes to service_role;
+
+-- ---------------------------------------------------------------------------
+-- Espace bêta testeurs (voir specs/espace-beta.md)
+-- RLS activée sans aucune policy : tout passe par le serveur (clé secrète).
+-- ---------------------------------------------------------------------------
+
+create table if not exists public.testers (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text not null unique,
+  pseudo text not null check (char_length(pseudo) between 1 and 40),
+  active boolean not null default true,
+  login_sent_at timestamptz, -- au plus un lien de connexion par minute
+  created_at timestamptz not null default now()
+);
+create unique index if not exists testers_pseudo_idx on public.testers (lower(pseudo));
+
+-- La dernière version publiée est la version en cours.
+create table if not exists public.beta_versions (
+  id uuid primary key default gen_random_uuid(),
+  number text not null unique check (char_length(number) between 1 and 40),
+  notes text not null default '' check (char_length(notes) <= 10000),
+  drive_url text not null check (drive_url like 'https://drive.google.com/%'),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.beta_scenes (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (char_length(title) between 1 and 100),
+  instructions text not null default '' check (char_length(instructions) <= 2000),
+  position integer not null default 0,
+  archived boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+-- Pas de ligne = scène à tester. Une nouvelle version repart donc de zéro, sans rien effacer.
+create table if not exists public.beta_results (
+  tester_id uuid not null references public.testers(user_id) on delete cascade,
+  scene_id uuid not null references public.beta_scenes(id) on delete cascade,
+  version_id uuid not null references public.beta_versions(id) on delete cascade,
+  result text not null check (result in ('ok', 'bug')),
+  updated_at timestamptz not null default now(),
+  primary key (tester_id, scene_id, version_id)
+);
+create index if not exists beta_results_version_idx on public.beta_results (version_id, scene_id);
+create index if not exists beta_results_scene_idx on public.beta_results (scene_id);
+
+-- tester_id vide = testeur supprimé ("Former tester").
+create table if not exists public.beta_bugs (
+  id uuid primary key,
+  tester_id uuid references public.testers(user_id) on delete set null,
+  scene_id uuid references public.beta_scenes(id) on delete set null,
+  version_id uuid not null references public.beta_versions(id),
+  title text not null check (char_length(title) between 1 and 100),
+  description text not null check (char_length(description) between 1 and 4000),
+  severity text not null check (severity in ('blocking', 'major', 'minor')),
+  status text not null default 'new' check (status in ('new', 'in_progress', 'fixed', 'rejected')),
+  screenshot_path text unique,
+  reply text check (char_length(reply) <= 2000),
+  created_at timestamptz not null default now()
+);
+create index if not exists beta_bugs_created_idx on public.beta_bugs (created_at desc);
+create index if not exists beta_bugs_tester_idx on public.beta_bugs (tester_id);
+create index if not exists beta_bugs_scene_idx on public.beta_bugs (scene_id);
+create index if not exists beta_bugs_version_idx on public.beta_bugs (version_id);
+
+create or replace view public.beta_scene_counts with (security_invoker = true) as
+  select version_id, scene_id,
+    count(*) filter (where result = 'ok')::int as ok,
+    count(*) filter (where result = 'bug')::int as bug
+  from public.beta_results
+  group by version_id, scene_id;
+
+alter table public.testers enable row level security;
+alter table public.beta_versions enable row level security;
+alter table public.beta_scenes enable row level security;
+alter table public.beta_results enable row level security;
+alter table public.beta_bugs enable row level security;
+
+revoke all on public.testers, public.beta_versions, public.beta_scenes, public.beta_results,
+  public.beta_bugs, public.beta_scene_counts from anon, authenticated;
+grant all on public.testers, public.beta_versions, public.beta_scenes, public.beta_results,
+  public.beta_bugs to service_role;
+grant select on public.beta_scene_counts to service_role;
+
+-- Captures des bugs : bucket privé, aucune policy (liens temporaires créés par le serveur)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('beta', 'beta', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update set public = excluded.public,
+  file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;

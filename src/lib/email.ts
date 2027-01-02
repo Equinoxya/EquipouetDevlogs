@@ -4,6 +4,7 @@ import { renderMarkdown } from "@/lib/markdown";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { postPath, siteUrl } from "@/lib/posts";
 import type { Post } from "@/lib/types";
+import { SEVERITIES, type Severity } from "@/lib/beta-labels";
 import { site } from "@/content/site";
 
 function resend() {
@@ -231,3 +232,63 @@ export async function sendPostToSubscribers(post: Post) {
   }
   return abonnes.length;
 }
+
+// Beta tester space
+
+export function betaInviteHtml(pseudo: string) {
+  return layout(
+    `${h1("You're invited to the beta")}
+<p style="margin:0 0 16px">Hi ${escape(pseudo)}, you can now test Gortash Romance before everyone else: download the mod, follow the scenes to test and report bugs.</p>
+<p style="margin:0 0 16px">No password needed: enter this email address on the sign-in page and you'll receive a link.</p>
+${button(`${siteUrl()}/beta/login`, "Open the beta space")}
+<p style="margin:16px 0 0;font-size:13px;color:${C.muted}">The mod is on Google Drive: you need a Google account that ${escape(site.name)} has added to the folder.</p>`,
+    { preheader: "Your access to the Gortash Romance beta." },
+  );
+}
+
+export function betaLoginHtml(url: string) {
+  return layout(
+    `${h1("Your sign-in link")}
+<p style="margin:0 0 16px">Use this link to open the beta space. It works once and expires in one hour.</p>
+${button(url, "Sign in")}
+<p style="margin:16px 0 0;font-size:13px;color:${C.muted}">If you didn't ask for this, just ignore this email.</p>`,
+    { preheader: "Sign in to the beta space." },
+  );
+}
+
+type BugAlert = {
+  id: string;
+  title: string;
+  description: string;
+  severity: Severity;
+  pseudo: string;
+  scene: string;
+  version: string;
+};
+
+export function bugAlertHtml(bug: BugAlert) {
+  const preview = bug.description.length > 500 ? `${bug.description.slice(0, 500)}…` : bug.description;
+  const severity = SEVERITIES[bug.severity];
+  const bugUrl = `${siteUrl()}/equipouet/beta/bugs#bug-${bug.id}`;
+  return layout(
+    `${h1(escape(bug.title))}
+<p style="margin:0 0 16px;color:${C.muted}"><strong style="color:${C.goldBright}">${severity}</strong> · ${escape(bug.scene)} · version ${escape(bug.version)} · by ${escape(bug.pseudo)}</p>
+<p style="margin:0 0 16px;white-space:pre-line">${escape(preview)}</p>
+${button(bugUrl, "Open the bug")}`,
+    { preheader: `${severity} bug reported by ${bug.pseudo}.` },
+  );
+}
+
+async function send(to: string, subject: string, html: string) {
+  const { error } = await resend().emails.send({ from: from(), to, subject, html });
+  if (error) throw new Error(error.message);
+}
+
+export const sendBetaInvite = (email: string, pseudo: string) =>
+  send(email, "You're invited to the Gortash Romance beta", betaInviteHtml(pseudo));
+
+export const sendBetaLogin = (email: string, url: string) =>
+  send(email, "Your sign-in link for the beta", betaLoginHtml(url));
+
+export const sendBugAlert = (to: string, bug: BugAlert) =>
+  send(to, `[${SEVERITIES[bug.severity]}] ${bug.title}`, bugAlertHtml(bug));
