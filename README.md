@@ -45,7 +45,7 @@ Espace privé sur `/translate`, géré depuis l'onglet **Translations** de l'adm
 
 **Mise en place (une seule fois)** : relancer `supabase/schema.sql` dans Supabase > SQL Editor **avant** de mettre le code en ligne, car la connexion des bêta testeurs lit aussi la table des traducteurs. Ensuite, publier le fichier XML anglais et inviter les traducteurs.
 
-La page de connexion `/login` est commune aux bêta testeurs et aux traducteurs.
+La page de connexion `/login` est commune aux bêta testeurs et aux traducteurs. Elle est accessible par le lien « Sign in » en bas du site, et contient un lien vers l'admin.
 
 ## Tests
 
