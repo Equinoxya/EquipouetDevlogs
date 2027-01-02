@@ -12,9 +12,7 @@ const NEUTRAL = "If this address is invited, a sign-in link is on its way. Check
 // In deletion order, with one required column each.
 const TABLES = [
   ["beta_bugs", "id"],
-  ["beta_results", "scene_id"],
   ["beta_versions", "id"],
-  ["beta_scenes", "id"],
   ["testers", "user_id"],
   ["translation_files", "id"],
   ["source_versions", "id"],

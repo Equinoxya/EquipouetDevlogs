@@ -3,7 +3,6 @@
 import { refresh } from "next/cache";
 import { accountId, deleteUnusedAccount, signInUrl, trySend } from "@/lib/accounts";
 import { requireAdmin } from "@/lib/auth";
-import { getScenes } from "@/lib/beta";
 import { isBugStatus, SCREENSHOT_BUCKET } from "@/lib/beta-labels";
 import { sendBetaInvite } from "@/lib/email";
 import { DUPLICATE, field, isEmail, isUuid, type FormState } from "@/lib/form";
@@ -72,7 +71,7 @@ export async function setTesterAccess(formData: FormData): Promise<FormState> {
   };
 }
 
-// Deletes the account, the email and the results. Bugs stay, under "Former tester".
+// Deletes the account, and the email. Bugs stay, under "Former tester".
 export async function deleteTester(formData: FormData): Promise<FormState> {
   await requireAdmin();
   const tester = await findTester(formData);
@@ -107,51 +106,6 @@ export async function saveVersion(formData: FormData): Promise<FormState> {
   if (error) return { message: `Error: ${error.message}` };
   refresh();
   return { ok: true, message: id ? "Version updated." : `Version ${fields.number} is published.` };
-}
-
-// Scenes
-
-export async function saveScene(formData: FormData): Promise<FormState> {
-  await requireAdmin();
-  const id = field(formData, "id");
-  const fields = { title: field(formData, "title"), instructions: field(formData, "instructions") };
-  if (!fields.title || fields.title.length > 100) return { message: "Please enter a title (100 characters max)." };
-  if (fields.instructions.length > 2000) return { message: "The instructions are too long (2000 characters max)." };
-  if (id && !isUuid(id)) return NOT_FOUND;
-
-  const scenes = createAdminClient().from("beta_scenes");
-  const { error } = id
-    ? await scenes.update(fields).eq("id", id)
-    : await scenes.insert({ ...fields, position: ((await getScenes()).at(-1)?.position ?? 0) + 1 });
-  if (error) return { message: `Error: ${error.message}` };
-  refresh();
-  return { ok: true, message: id ? "Scene updated." : "Scene added." };
-}
-
-export async function moveScene(formData: FormData) {
-  await requireAdmin();
-  const scenes = await getScenes();
-  const from = scenes.findIndex((s) => s.id === field(formData, "id"));
-  const to = from + (field(formData, "direction") === "up" ? -1 : 1);
-  if (from < 0 || to < 0 || to >= scenes.length) return;
-  [scenes[from], scenes[to]] = [scenes[to], scenes[from]];
-  const { error } = await createAdminClient()
-    .from("beta_scenes")
-    .upsert(scenes.map((s, i) => ({ ...s, position: i + 1 })));
-  if (error) throw new Error(error.message);
-  refresh();
-}
-
-export async function archiveScene(formData: FormData) {
-  await requireAdmin();
-  const id = field(formData, "id");
-  if (!isUuid(id)) return;
-  const { error } = await createAdminClient()
-    .from("beta_scenes")
-    .update({ archived: field(formData, "archived") === "true" })
-    .eq("id", id);
-  if (error) throw new Error(error.message);
-  refresh();
 }
 
 // Bugs

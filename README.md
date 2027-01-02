@@ -35,7 +35,7 @@ Espace privé sur `/beta`, géré depuis l'onglet **Beta** de l'admin. Détail c
 
 1. Coller `supabase/schema.sql` dans Supabase > SQL Editor (le script peut être relancé sans risque).
 2. Dans Supabase > Authentication, désactiver les inscriptions publiques et vérifier que les liens par mail expirent au bout de 3600 secondes.
-3. Dans l'admin : publier une version avec son lien Google Drive, ajouter les scènes, puis inviter les testeurs.
+3. Dans l'admin : publier une version avec son lien Google Drive, puis inviter les testeurs.
 
 Les mails des testeurs s'ajoutent et se retirent **à la main** dans le dossier Google Drive.
 

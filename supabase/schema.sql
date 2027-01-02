@@ -194,32 +194,10 @@ create table if not exists public.beta_versions (
   created_at timestamptz not null default now()
 );
 
-create table if not exists public.beta_scenes (
-  id uuid primary key default gen_random_uuid(),
-  title text not null check (char_length(title) between 1 and 100),
-  instructions text not null default '' check (char_length(instructions) <= 2000),
-  position integer not null default 0,
-  archived boolean not null default false,
-  created_at timestamptz not null default now()
-);
-
--- Pas de ligne = scène à tester. Une nouvelle version repart donc de zéro, sans rien effacer.
-create table if not exists public.beta_results (
-  tester_id uuid not null references public.testers(user_id) on delete cascade,
-  scene_id uuid not null references public.beta_scenes(id) on delete cascade,
-  version_id uuid not null references public.beta_versions(id) on delete cascade,
-  result text not null check (result in ('ok', 'bug')),
-  updated_at timestamptz not null default now(),
-  primary key (tester_id, scene_id, version_id)
-);
-create index if not exists beta_results_version_idx on public.beta_results (version_id, scene_id);
-create index if not exists beta_results_scene_idx on public.beta_results (scene_id);
-
 -- tester_id vide = testeur supprimé ("Former tester").
 create table if not exists public.beta_bugs (
   id uuid primary key,
   tester_id uuid references public.testers(user_id) on delete set null,
-  scene_id uuid references public.beta_scenes(id) on delete set null,
   version_id uuid not null references public.beta_versions(id),
   title text not null check (char_length(title) between 1 and 100),
   description text not null check (char_length(description) between 1 and 4000),
@@ -231,27 +209,14 @@ create table if not exists public.beta_bugs (
 );
 create index if not exists beta_bugs_created_idx on public.beta_bugs (created_at desc);
 create index if not exists beta_bugs_tester_idx on public.beta_bugs (tester_id);
-create index if not exists beta_bugs_scene_idx on public.beta_bugs (scene_id);
 create index if not exists beta_bugs_version_idx on public.beta_bugs (version_id);
-
-create or replace view public.beta_scene_counts with (security_invoker = true) as
-  select version_id, scene_id,
-    count(*) filter (where result = 'ok')::int as ok,
-    count(*) filter (where result = 'bug')::int as bug
-  from public.beta_results
-  group by version_id, scene_id;
 
 alter table public.testers enable row level security;
 alter table public.beta_versions enable row level security;
-alter table public.beta_scenes enable row level security;
-alter table public.beta_results enable row level security;
 alter table public.beta_bugs enable row level security;
 
-revoke all on public.testers, public.beta_versions, public.beta_scenes, public.beta_results,
-  public.beta_bugs, public.beta_scene_counts from anon, authenticated;
-grant all on public.testers, public.beta_versions, public.beta_scenes, public.beta_results,
-  public.beta_bugs to service_role;
-grant select on public.beta_scene_counts to service_role;
+revoke all on public.testers, public.beta_versions, public.beta_bugs from anon, authenticated;
+grant all on public.testers, public.beta_versions, public.beta_bugs to service_role;
 
 -- Captures des bugs : bucket privé, aucune policy (liens temporaires créés par le serveur)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
