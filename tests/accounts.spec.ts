@@ -144,7 +144,7 @@ test("6. each mistake has its message, keeps the form and the invitation", async
     await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
     expect(await used()).toBeNull();
   };
-  await refused({ password: "short" }, "too short");
+  await refused({ password: "short" }, "still needs: 12 characters, an uppercase letter, a number, a special character");
   await refused({ password: "é".repeat(40) }, "too long");
   await refused({ confirmation: "something else" }, "different");
   await refused({ password: "karlach@example.com" }, "can't be your email");
@@ -154,6 +154,27 @@ test("6. each mistake has its message, keeps the form and the invitation", async
   await fillJoin(page);
   await create(page);
   await page.waitForURL("**/join/sent");
+});
+
+test("6. the password rules are ticked while typing", async ({ browser, page }) => {
+  const { link } = await invite(browser);
+  await page.goto(link);
+  const rules = page.getByRole("list", { name: "Password rules" }).getByRole("listitem");
+  const done = rules.filter({ hasText: "(done)" });
+  const password = page.getByLabel("Password", { exact: true });
+  await expect(rules).toHaveCount(6);
+  for (const [typed, count] of [["", 0], ["a", 1], ["aB", 2], ["aB3", 3], ["aB3!", 4], ["aB3!aB3!aB3!", 5], ["aB3", 3]] as const) {
+    await password.fill(typed);
+    await expect(done).toHaveCount(count);
+  }
+  await fillJoin(page);
+  await expect(done).toHaveCount(6);
+  await page.getByLabel("Confirm password").fill("different");
+  await expect(done).toHaveCount(5);
+  // The fields are emptied after a mistake, and so is the list.
+  await create(page);
+  await expect(status(page)).toHaveText("The two passwords are different.");
+  await expect(done).toHaveCount(0);
 });
 
 test("6. a language taken in the meantime is refused", async ({ browser, page }) => {
@@ -213,6 +234,7 @@ test("13. a signed-in tester adds the translator access", async ({ browser, page
   const { link } = await invite(browser, "translate");
   await page.goto(link);
   await expect(page.getByLabel("Email")).toHaveCount(0);
+  await expect(page.getByText(`You're already signed in as ${tester.email}`)).toBeVisible();
   await page.getByLabel("Network", { exact: true }).selectOption("Other");
   await page.getByLabel("Which network?").fill("Mastodon");
   await page.getByLabel("Nickname").fill("Astarion");
@@ -303,8 +325,8 @@ test("10 and 11. ten failures block the address, a new password unblocks it", as
     await page.getByRole("button", { name: "Save and sign in" }).click();
   };
   await choose("short");
-  await expect(status(page)).toContainText("too short");
-  await choose("a brand new password");
+  await expect(status(page)).toContainText("still needs: 12 characters");
+  await choose("A-brand-new-password-1");
   await page.waitForURL("**/beta");
 
   // The other device is signed out once its short-lived token has to be renewed.
@@ -318,7 +340,7 @@ test("10 and 11. ten failures block the address, a new password unblocks it", as
   await page.goto("/login");
   await fillLogin(page, tester.email);
   await expect(status(page)).toHaveText(WRONG);
-  await fillLogin(page, tester.email, "a brand new password");
+  await fillLogin(page, tester.email, "A-brand-new-password-1");
   await page.waitForURL("**/beta");
 });
 

@@ -8,7 +8,7 @@ const { url, publishableKey, secretKey } = supabaseEnv();
 export const db = createClient(url, secretKey, { auth: { persistSession: false } });
 export const publicClient = () => createClient(url, publishableKey, { auth: { persistSession: false } });
 export const ADMIN = { email: "admin@example.com", password: "test-password-1" };
-export const PASSWORD = "correct horse battery";
+export const PASSWORD = "Correct-horse-battery-1";
 
 // In deletion order, with one required column each.
 const TABLES = [

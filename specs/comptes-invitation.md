@@ -26,7 +26,7 @@ L'invitation par mail disparaît.
 | Nickname | 40 caractères max. Aide : « The nickname Equipouet knows you by on this network, so she can contact you if there's a problem. » |
 | Email | Sert à se connecter et à récupérer son mot de passe |
 | Language | Traducteurs seulement. Liste des langues du jeu, ou Other (à préciser). Une langue déjà prise n'est pas sélectionnable |
-| Password | 12 caractères minimum |
+| Password | 12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial. Une liste se coche pendant la saisie |
 | Confirm password | Identique au premier |
 
 La page précise que les autres membres voient le pseudo, mais ni le réseau ni le mail.
@@ -35,7 +35,7 @@ Après l'envoi, la personne reçoit un mail pour confirmer son adresse (lien val
 
 ### Ajouter un deuxième accès
 
-Une personne qui a déjà un compte se connecte, puis ouvre son nouveau lien d'invitation. Elle indique seulement son réseau, son pseudo et sa langue si besoin. Son mail et son mot de passe ne changent pas.
+Une personne qui a déjà un compte se connecte, puis ouvre son nouveau lien d'invitation. Un message en haut de la page indique le compte utilisé, avec un bouton pour en changer. Elle indique seulement son réseau, son pseudo et sa langue si besoin. Son mail et son mot de passe ne changent pas.
 
 ### Se connecter (`/login`)
 
@@ -58,7 +58,7 @@ Chaque fiche affiche le réseau, le pseudo, le mail, l'état de l'accord, et « 
 | Invitation expirée, annulée, déjà utilisée ou inconnue | Même message : « This invitation is no longer valid. Ask Equipouet for a new one. » |
 | Aperçu du lien par Discord ou un autre réseau | Le lien reste valable : seul l'envoi du formulaire l'utilise |
 | Deux inscriptions en même temps avec le même lien | Une seule réussit |
-| Mots de passe différents, ou trop courts | Message clair, le reste du formulaire est conservé |
+| Mots de passe différents, ou règles non respectées | Message clair, le reste du formulaire est conservé |
 | Mot de passe de plus de 72 octets | Refusé avec un message (limite du hash) |
 | Mot de passe identique au mail ou au pseudo | Refusé avec un message |
 | Pseudo déjà pris | Refusé avec un message, l'invitation reste valable |

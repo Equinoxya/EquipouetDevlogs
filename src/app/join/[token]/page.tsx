@@ -36,9 +36,19 @@ async function Join({ params }: Readonly<Pick<PageProps<"/join/[token]">, "param
     <>
       <h1 className="text-2xl font-bold">{beta ? "Join the beta" : "Join the translators"}</h1>
       <p className="text-muted">
-        {beta ? "Test Gortash Romance before everyone else." : "Translate Gortash Romance into your language."}{" "}
-        {email ? "This access is added to your account." : "Create your account to start."}
+        {beta ? "Test Gortash Romance before everyone else." : "Translate Gortash Romance into your language."}
+        {!email && " Create your account to start."}
       </p>
+      {email && (
+        <form action={switchAccount} className="space-y-3 border border-[var(--gold)]/40 bg-[var(--gold)]/10 px-4 py-3">
+          <input type="hidden" name="token" value={token} />
+          <p>
+            You&apos;re already signed in as <strong className="break-words">{email}</strong>. This access will be added to that account, so you
+            don&apos;t need a new password.
+          </p>
+          <button type="submit" className="btn !px-4 !py-1.5 text-sm">Use another account</button>
+        </form>
+      )}
       <ActionForm action={join}>
         <input type="hidden" name="token" value={token} />
         <ChoiceField name="network" label="Network" choices={NETWORKS} otherLabel="Which network?" />
@@ -65,14 +75,7 @@ async function Join({ params }: Readonly<Pick<PageProps<"/join/[token]">, "param
         )}
         <button type="submit" className="btn btn-primary w-full">{email ? "Add this access" : "Create my account"}</button>
       </ActionForm>
-      {email ? (
-        <form action={switchAccount} className="text-sm text-muted">
-          <input type="hidden" name="token" value={token} />
-          Signed in as {email}. <button type="submit" className="underline hover:text-foreground">Use another account</button>
-        </form>
-      ) : (
-        <p className="text-sm text-muted">Already have an account? Sign in first, then open this link again.</p>
-      )}
+      {!email && <p className="text-sm text-muted">Already have an account? Sign in first, then open this link again.</p>}
     </>
   );
 }
