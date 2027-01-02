@@ -1,7 +1,6 @@
 // Labels and limits of the beta space, shared by the server and the browser.
 export type Severity = "blocking" | "major" | "minor";
 export type BugStatus = "new" | "in_progress" | "fixed" | "rejected";
-export type SceneResult = "ok" | "bug";
 
 export const SEVERITIES: Record<Severity, string> = { blocking: "Blocking", major: "Major", minor: "Minor" };
 export const BUG_STATUSES: Record<BugStatus, string> = {

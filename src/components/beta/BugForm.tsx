@@ -7,10 +7,8 @@ import { SCREENSHOT_BUCKET, SCREENSHOT_MAX_BYTES, SCREENSHOT_TYPES, SEVERITIES }
 import { createClient } from "@/lib/supabase/browser";
 
 type Props = Readonly<{
-  scenes: { id: string; title: string }[];
   // Newest first.
   versions: { id: string; number: string }[];
-  sceneId?: string;
 }>;
 
 // Uploads straight to storage: Vercel limits the size of requests to the server.
@@ -28,7 +26,7 @@ async function uploadScreenshot(file: File) {
   }
 }
 
-export function BugForm({ scenes, versions, sceneId = "" }: Props) {
+export function BugForm({ versions }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
@@ -79,14 +77,7 @@ export function BugForm({ scenes, versions, sceneId = "" }: Props) {
         <span className="text-sm font-bold">Title</span>
         <input name="title" required maxLength={100} className="field mt-1" />
       </label>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <label className="block">
-          <span className="text-sm font-bold">Scene</span>
-          <select name="scene_id" defaultValue={sceneId} className="field mt-1">
-            <option value="">Other</option>
-            {scenes.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
-          </select>
-        </label>
+      <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="text-sm font-bold">Severity</span>
           <select name="severity" required defaultValue="" className="field mt-1">

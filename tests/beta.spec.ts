@@ -16,10 +16,6 @@ async function addVersion(number = "0.9", notes = "First **beta**") {
   const { data } = await db.from("beta_versions").insert({ number, notes, drive_url: DRIVE }).select("id").single().throwOnError();
   return data.id as string;
 }
-async function addScene(title = "The ball", position = 1) {
-  const { data } = await db.from("beta_scenes").insert({ title, position, instructions: "Dance with him." }).select("id").single().throwOnError();
-  return data.id as string;
-}
 async function fillBug(page: Page, title = "He vanishes") {
   await page.getByLabel("Title").fill(title);
   await page.getByLabel("Severity").selectOption("major");
@@ -143,16 +139,17 @@ test("5. nothing leaks without signing in", async ({ request }) => {
 test("6. removing access works on the next page and the next action", async ({ page, browser }) => {
   const tester = await addTester();
   await addVersion();
-  await addScene();
   await signIn(page, tester.email);
+  await page.goto("/beta/bugs/new");
+  await fillBug(page);
 
   const admin = await adminPage(browser, "/equipouet/beta/testers");
   await admin.getByRole("button", { name: "Remove access" }).click();
   await expect(admin.getByText("Remove astarion@example.com from the Google Drive folder too.")).toBeVisible();
 
-  await page.getByRole("button", { name: "The ball: OK" }).click();
+  await page.getByRole("button", { name: "Send the bug" }).click();
   await page.waitForURL("**/login");
-  expect((await db.from("beta_results").select("*")).data).toEqual([]);
+  expect(await bugs()).toEqual([]);
   expect(await (await page.request.get("/beta")).text()).not.toContain("drive.google.com");
   await page.goto("/beta");
   await expect(page).toHaveURL(/\/login$/);
@@ -195,7 +192,7 @@ test("8. the public key reads nothing, even with a tester's session", async ({ p
   const signedIn = publicClient();
   await signedIn.auth.verifyOtp({ type: "email", token_hash: link.properties!.hashed_token });
   for (const client of [publicClient(), signedIn]) {
-    for (const table of ["testers", "beta_versions", "beta_scenes", "beta_results", "beta_bugs", "beta_scene_counts"]) {
+    for (const table of ["testers", "beta_versions", "beta_bugs"]) {
       const { data, error } = await client.from(table).select("*");
       expect(error?.code, table).toBe("42501");
       expect(data).toBeNull();
@@ -206,30 +203,15 @@ test("8. the public key reads nothing, even with a tester's session", async ({ p
 
 // Testing
 
-test("9, 10 and 11. version, scene results and new version", async ({ page, browser }) => {
+test("9 and 11. the current version, then a new one", async ({ page, browser }) => {
   const tester = await addTester();
-  const first = await addVersion();
-  await addScene("The ball", 1);
-  await addScene("The office", 2);
+  await addVersion();
   await signIn(page, tester.email);
   await expect(page.getByRole("heading", { name: "0.9" })).toBeVisible();
   await expect(page.locator(".prose strong")).toHaveText("beta");
   await expect(page.getByRole("link", { name: "Download on Google Drive" })).toHaveAttribute("href", DRIVE);
 
-  const ball = page.getByRole("listitem").filter({ hasText: "The ball" });
-  await ball.getByRole("button", { name: "OK" }).click();
-  await expect(ball.locator(".tag")).toHaveText("OK");
   const admin = await adminPage(browser, "/equipouet/beta");
-  const adminBall = admin.getByRole("article").filter({ hasText: "The ball" });
-  await expect(adminBall).toContainText("1 OK");
-
-  await ball.getByRole("button", { name: "Bug" }).click();
-  await page.waitForURL("**/beta/bugs/new?scene=*");
-  await expect(page.getByLabel("Scene").locator("option:checked")).toHaveText("The ball");
-  await admin.reload();
-  await expect(adminBall).toContainText("0 OK");
-  await expect(adminBall).toContainText("1 bug");
-
   await admin.getByText("Publish a version").click();
   const form = admin.locator("details").filter({ hasText: "Publish a version" });
   await form.getByLabel("Number").fill("1.0");
@@ -242,32 +224,8 @@ test("9, 10 and 11. version, scene results and new version", async ({ page, brow
 
   await page.goto("/beta");
   await expect(page.getByRole("heading", { name: "1.0" })).toBeVisible();
-  await expect(ball.locator(".tag")).toHaveText("To test");
-  const { data } = await db.from("beta_results").select("result").eq("version_id", first);
-  expect(data).toEqual([{ result: "bug" }]);
-});
-
-test("the admin adds, orders, edits and archives scenes; bugs of an archived scene stay", async ({ page, browser }) => {
-  const tester = await addTester();
-  const version = await addVersion();
-  const scene = await addScene("The ball", 1);
-  await db.from("beta_bugs").insert({ id: randomUUID(), tester_id: tester.id, scene_id: scene, version_id: version, title: "Old bug", description: "x", severity: "minor" }).throwOnError();
-
-  const admin = await adminPage(browser, "/equipouet/beta");
-  await admin.getByText("Add a scene").click();
-  const form = admin.locator("details").filter({ hasText: "Add a scene" });
-  await form.getByLabel("Title").fill("The office");
-  await form.getByRole("button", { name: "Add" }).click();
-  await expect(form.getByRole("status")).toHaveText("Scene added.");
-  await admin.getByRole("button", { name: "Move The office up" }).click();
-  await expect(admin.getByRole("article").first()).toContainText("The office");
-  await admin.getByRole("article").filter({ hasText: "The ball" }).getByRole("button", { name: "Archive" }).click();
-  await expect(admin.getByRole("heading", { name: "Archived scenes" })).toBeVisible();
-
-  await signIn(page, tester.email);
-  await expect(page.getByRole("listitem")).toHaveCount(1);
-  await page.goto("/beta/bugs");
-  await expect(page.getByRole("article")).toContainText("The ball");
+  await page.goto("/beta/bugs/new");
+  await expect(page.getByLabel("Version").locator("option:checked")).toHaveText("1.0");
 });
 
 // Bugs
@@ -294,7 +252,7 @@ test("12, 13 and 15. a bug reaches the testers and the admin, who answers", asyn
   await gale.goto("/beta/bugs");
   const card = gale.getByRole("article");
   await expect(card).toContainText("Astarion");
-  await expect(card).toContainText("Other · version 0.9");
+  await expect(card).toContainText("Astarion · version 0.9");
   await expect.poll(() => card.locator("img").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   expect(await gale.content()).not.toContain(tester.email);
 
@@ -389,8 +347,6 @@ test("sending a bug twice creates one bug, and the next form is empty", async ({
 test("16. deleting a tester erases the account and keeps the bugs", async ({ page, browser }) => {
   const tester = await addTester();
   const version = await addVersion();
-  const scene = await addScene();
-  await db.from("beta_results").insert({ tester_id: tester.id, scene_id: scene, version_id: version, result: "ok" }).throwOnError();
   await db.from("beta_bugs").insert({ id: randomUUID(), tester_id: tester.id, version_id: version, title: "Kept", description: "x", severity: "minor" }).throwOnError();
   await signIn(page, tester.email);
 
@@ -400,7 +356,6 @@ test("16. deleting a tester erases the account and keeps the bugs", async ({ pag
   await expect(admin.getByText(tester.email)).toHaveCount(0);
   expect((await db.auth.admin.getUserById(tester.id)).data.user).toBeNull();
   expect((await db.from("testers").select("*")).data).toEqual([]);
-  expect((await db.from("beta_results").select("*")).data).toEqual([]);
   await admin.goto("/equipouet/beta/bugs");
   await expect(admin.getByRole("article")).toContainText("Former tester");
 

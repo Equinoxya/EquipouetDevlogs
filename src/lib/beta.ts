@@ -1,11 +1,10 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { SCREENSHOT_BUCKET, type BugStatus, type SceneResult, type Severity } from "@/lib/beta-labels";
+import { SCREENSHOT_BUCKET, type BugStatus, type Severity } from "@/lib/beta-labels";
 
 // Reads for the beta space. The secret key bypasses RLS: call requireTester() or requireAdmin() first.
 
 export type BetaVersion = { id: string; number: string; notes: string; drive_url: string; created_at: string };
-export type BetaScene = { id: string; title: string; instructions: string; position: number; archived: boolean };
 export type Tester = { user_id: string; email: string; pseudo: string; active: boolean; created_at: string };
 export type BetaBug = {
   id: string;
@@ -16,7 +15,6 @@ export type BetaBug = {
   reply: string | null;
   created_at: string;
   pseudo: string;
-  scene: string;
   version: string;
   screenshotUrl: string | null;
 };
@@ -34,37 +32,6 @@ export async function getVersions(): Promise<BetaVersion[]> {
   return data;
 }
 
-export async function getScenes({ archived = false } = {}): Promise<BetaScene[]> {
-  const { data, error } = await createAdminClient()
-    .from("beta_scenes")
-    .select("id, title, instructions, position, archived")
-    .eq("archived", archived)
-    .order("position")
-    .order("created_at");
-  if (error) throw new Error(error.message);
-  return data;
-}
-
-// The tester's own results for one version, by scene id.
-export async function getResults(testerId: string, versionId: string): Promise<Map<string, SceneResult>> {
-  const { data, error } = await createAdminClient()
-    .from("beta_results")
-    .select("scene_id, result")
-    .eq("tester_id", testerId)
-    .eq("version_id", versionId);
-  if (error) throw new Error(error.message);
-  return new Map(data.map((r) => [r.scene_id as string, r.result as SceneResult]));
-}
-
-export async function getSceneCounts(versionId: string): Promise<Map<string, { ok: number; bug: number }>> {
-  const { data, error } = await createAdminClient()
-    .from("beta_scene_counts")
-    .select("scene_id, ok, bug")
-    .eq("version_id", versionId);
-  if (error) throw new Error(error.message);
-  return new Map(data.map((r) => [r.scene_id as string, { ok: r.ok as number, bug: r.bug as number }]));
-}
-
 export async function getTesters(): Promise<Tester[]> {
   const { data, error } = await createAdminClient()
     .from("testers")
@@ -74,10 +41,9 @@ export async function getTesters(): Promise<Tester[]> {
   return data;
 }
 
-type BugRow = Omit<BetaBug, "pseudo" | "scene" | "version" | "screenshotUrl"> & {
+type BugRow = Omit<BetaBug, "pseudo" | "version" | "screenshotUrl"> & {
   screenshot_path: string | null;
   testers: { pseudo: string } | null;
-  beta_scenes: { title: string } | null;
   beta_versions: { number: string };
 };
 
@@ -87,7 +53,7 @@ export async function getBugs(status?: BugStatus): Promise<BetaBug[]> {
   let query = admin
     .from("beta_bugs")
     .select(
-      "id, title, description, severity, status, reply, created_at, screenshot_path, testers(pseudo), beta_scenes(title), beta_versions(number)",
+      "id, title, description, severity, status, reply, created_at, screenshot_path, testers(pseudo), beta_versions(number)",
     )
     .order("created_at", { ascending: false })
     .limit(MAX_BUGS);
@@ -106,10 +72,9 @@ export async function getBugs(status?: BugStatus): Promise<BetaBug[]> {
     for (const s of signed ?? []) if (s.path && s.signedUrl) urls.set(s.path, s.signedUrl);
   }
 
-  return rows.map(({ testers, beta_scenes, beta_versions, screenshot_path, ...bug }) => ({
+  return rows.map(({ testers, beta_versions, screenshot_path, ...bug }) => ({
     ...bug,
     pseudo: testers?.pseudo ?? "Former tester",
-    scene: beta_scenes?.title ?? "Other",
     version: beta_versions.number,
     screenshotUrl: (screenshot_path && urls.get(screenshot_path)) || null,
   }));

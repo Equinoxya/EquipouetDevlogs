@@ -4,7 +4,7 @@ Statut : validée
 
 ## Objectif
 
-Donner aux bêta testeurs de Gortash Romance un espace privé pour télécharger le mod, suivre les scènes à tester et signaler les bugs. Equi gère tout depuis son admin.
+Donner aux bêta testeurs de Gortash Romance un espace privé pour télécharger le mod et signaler les bugs. Equi gère tout depuis son admin.
 
 L'interface est en anglais, comme le reste du site.
 
@@ -20,12 +20,9 @@ L'interface est en anglais, comme le reste du site.
 ### Espace testeur (`/beta`)
 
 - **Version** : numéro, date, nouveautés (Markdown) et bouton vers Google Drive.
-- **Scènes** : titre, consigne, et son résultat sur la version en cours : à tester, OK ou bug. Il peut changer son résultat.
-- **Cocher « bug »** ouvre le formulaire de bug avec la scène déjà choisie.
 - **Signaler un bug** :
   - titre (100 caractères max) et description (4000 max), obligatoires ;
   - gravité : bloquant, majeur ou mineur ;
-  - scène facultative (« Other » par défaut) ;
   - version remplie avec la version en cours, modifiable ;
   - une capture facultative.
 - **Bugs** : ceux de tous les testeurs, avec pseudo, état et réponse d'Equi. Filtre par état.
@@ -34,13 +31,8 @@ L'interface est en anglais, comme le reste du site.
 
 - **Testeurs** : inviter, renvoyer l'invitation, retirer ou rendre l'accès, supprimer.
 - **Versions** : publier une version (numéro, nouveautés, lien Drive) et la corriger. La dernière publiée est la version en cours.
-- **Scènes** : ajouter, modifier, ordonner, archiver. Pour chaque scène : nombre de OK et de bugs sur la version en cours.
 - **Bugs** : changer l'état (nouveau, en cours, corrigé, refusé), répondre, supprimer.
 - **Mail à chaque nouveau bug**, envoyé à `ADMIN_EMAIL`, avec un lien vers le bug.
-
-### Nouvelle version
-
-Toutes les scènes repassent à « à tester ». Les résultats des versions précédentes sont conservés.
 
 ## Cas d'erreur et cas limites
 
@@ -55,15 +47,14 @@ Toutes les scènes repassent à « à tester ». Les résultats des versions pr�
 | Pseudo déjà pris | Message dans l'admin |
 | Visiteur non connecté sur `/beta` | Redirection vers `/beta/login` |
 | Accès retiré pendant une session | Bloqué dès la page ou l'action suivante ; ses bugs restent |
-| Testeur supprimé | Compte, mail et résultats effacés ; ses bugs restent sous « Former tester » |
+| Testeur supprimé | Compte et mail effacés ; ses bugs restent sous « Former tester » |
 | Testeur qui ouvre l'admin | Refusé, comme aujourd'hui |
-| Aucune version publiée | « Nothing to test yet » ; ni scènes ni formulaire de bug |
+| Aucune version publiée | « Nothing to test yet » ; pas de formulaire de bug |
 | Lien Drive invalide | Refusé dans l'admin : il doit commencer par `https://drive.google.com/` |
 | Capture trop lourde ou mauvais format | Message clair, texte conservé (JPEG, PNG ou WebP, 5 Mo max) |
 | Envoi de la capture impossible | Le bug n'est pas envoyé, texte conservé, possibilité d'envoyer sans capture |
 | Mail d'alerte impossible | Le bug est enregistré, l'erreur est notée dans les logs |
 | Double clic sur « Envoyer » | Un seul bug créé |
-| Scène archivée | Elle disparaît de la liste, ses bugs restent visibles |
 
 ## Choix technique retenu
 
@@ -71,7 +62,7 @@ Toutes les scènes repassent à « à tester ». Les résultats des versions pr�
 
 - **Comptes** : Supabase Auth, sans inscription publique. Le lien est créé côté serveur avec la clé secrète, puis envoyé par Resend.
 - **Accès** : `requireTester()` vérifie la table `testers` à chaque page et à chaque action. L'admin garde `requireAdmin()`.
-- **Tables** : `testers`, `beta_versions`, `beta_scenes`, `beta_results` (un résultat par testeur, scène et version), `beta_bugs`.
+- **Tables** : `testers`, `beta_versions`, `beta_bugs`.
 - **Sécurité** : RLS activée sans aucune policy. Tout passe par le serveur, comme pour les likes.
 - **Captures** : bucket privé `beta`, affichées avec des liens temporaires. Envoi direct du navigateur vers Supabase avec une autorisation créée par le serveur, car Vercel limite la taille des requêtes à 4,5 Mo.
 - **Mod** : 790 Mo, hébergé sur Google Drive. Le site stocke seulement le lien.
@@ -96,8 +87,8 @@ Toutes les scènes repassent à « à tester ». Les résultats des versions pr�
 7. Un testeur ne peut ouvrir aucune page de l'admin ni lancer aucune de ses actions.
 8. Avec la clé publique Supabase, aucune table ni capture de la bêta n'est lisible.
 9. Le testeur voit la dernière version et son bouton Drive ; sans version, il voit « Nothing to test yet ».
-10. Un résultat de scène est enregistré, modifiable, et compté dans l'admin.
-11. Publier une version remet les scènes à « à tester » sans effacer les anciens résultats.
+10. *(Retiré avec les scènes à tester.)*
+11. Une nouvelle version publiée devient la version en cours chez les testeurs.
 12. Un bug envoyé apparaît chez tous les testeurs avec le pseudo, jamais le mail.
 13. Chaque nouveau bug envoie un mail à Equi ; si l'envoi échoue, le bug est quand même enregistré.
 14. Une capture refusée affiche un message et conserve le texte saisi.
@@ -106,6 +97,7 @@ Toutes les scènes repassent à « à tester ». Les résultats des versions pr�
 
 ## Hors périmètre
 
+- Scènes à tester et suivi de ce que chacun a testé (retirés à la demande d'Equi)
 - Espace traducteurs (autre spec)
 - Candidature publique
 - Discussion entre testeurs sous un bug

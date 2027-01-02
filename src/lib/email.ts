@@ -242,7 +242,7 @@ const inviteHelp = () =>
 export function betaInviteHtml(pseudo: string, url: string) {
   return layout(
     `${h1("You're invited to the beta")}
-<p style="margin:0 0 16px">Hi ${escape(pseudo)}, you can now test Gortash Romance before everyone else: download the mod, follow the scenes to test and report bugs.</p>
+<p style="margin:0 0 16px">Hi ${escape(pseudo)}, you can now test Gortash Romance before everyone else: download the mod, play and report bugs.</p>
 ${inviteHelp()}
 ${button(url, "Open the beta space")}
 <p style="margin:16px 0 0;font-size:13px;color:${C.muted}">The mod is on Google Drive: you need a Google account that ${escape(site.name)} has added to the folder.</p>`,
@@ -266,7 +266,6 @@ type BugAlert = {
   description: string;
   severity: Severity;
   pseudo: string;
-  scene: string;
   version: string;
 };
 
@@ -276,7 +275,7 @@ export function bugAlertHtml(bug: BugAlert) {
   const bugUrl = `${siteUrl()}/equipouet/beta/bugs#bug-${bug.id}`;
   return layout(
     `${h1(escape(bug.title))}
-<p style="margin:0 0 16px;color:${C.muted}"><strong style="color:${C.goldBright}">${severity}</strong> · ${escape(bug.scene)} · version ${escape(bug.version)} · by ${escape(bug.pseudo)}</p>
+<p style="margin:0 0 16px;color:${C.muted}"><strong style="color:${C.goldBright}">${severity}</strong> · version ${escape(bug.version)} · by ${escape(bug.pseudo)}</p>
 <p style="margin:0 0 16px;white-space:pre-line">${escape(preview)}</p>
 ${button(bugUrl, "Open the bug")}`,
     { preheader: `${severity} bug reported by ${bug.pseudo}.` },

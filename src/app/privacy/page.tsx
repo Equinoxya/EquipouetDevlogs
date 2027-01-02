@@ -40,7 +40,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             <strong>If you are a beta tester</strong>, the site stores the email address and nickname you were
-            invited with, your sign-in dates, your result for each scene, and the bugs you report with their
+            invited with, your sign-in dates, and the bugs you report with their
             screenshots. The other testers see your nickname, your bugs and your screenshots, never your email.
           </p>
           <p>

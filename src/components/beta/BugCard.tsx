@@ -12,7 +12,7 @@ export function BugCard({ bug, children }: Readonly<{ bug: BetaBug; children?: R
         <span className="tag">{BUG_STATUSES[bug.status]}</span>
       </div>
       <p className="mt-1 text-sm text-muted">
-        {bug.pseudo} · {bug.scene} · version {bug.version} · {formatDate(bug.created_at)}
+        {bug.pseudo} · version {bug.version} · {formatDate(bug.created_at)}
       </p>
       <p className="mt-3 whitespace-pre-line break-words">{bug.description}</p>
       {bug.screenshotUrl && (
